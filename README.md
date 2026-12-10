@@ -5,6 +5,16 @@ Ram Mahadev ka personal assistant bot. Sirf Ram ko jawab deta hai
 Mobile aur computer — dono se Telegram par chalta hai. Ab mobile
 browser se bhi chat kar sakte ho — `/chat` page (PIN-protected) dekho.
 
+## Naya kya hai (10 Dec 2026 — v4.3: 12 nayi skills, reels #59–63 se)
+
+- **🎁 12 nayi skills** — 10 Dec ke verified reel batch (#59–63) se sikhayi gayi (26 + 12 = 38 total). Hinglish me, har ek me free-vs-paid sachchai ke saath:
+  - **AI tools:** `gamma-presentations` (topic → deck ~30s, free tier limits), `napkin-diagrams` (text → diagram, free tier limits), `notebooklm-podcast` (PDF/notes → podcast, free tier limits), `goblin-task-breakdown` (bade kaam ko chhote steps me todo).
+  - **Claude Code:** `omniroute-model-routing` (limit par mid-task model switch, apni keys se — infinite Anthropic usage nahi), `headroom-token-compression` (junk hatakar bill kam — asli saving ~15–20%, 60–95% wala daava jhootha), `marketingskills` (Corey Haines, 50+ skills, MIT).
+  - **Local AI:** `comfyui-local-ai` (free node-based image/video/audio/3D, PC par chalta hai, 4GB VRAM — bot khud nahi chala sakta, guide only).
+  - **Claude skills:** `humanizer` (apne scripts ko natural karo — sirf apne content par, dhokha dene ke liye nahi), `last30days` (pichhle 30 din ki research, social + web), `archify` (idea → interactive clickable diagram).
+  - **Self-hosting:** `phreshos-self-hosted-system` (open-source self-hosted system, `npm install --global @phreshos/cli` — abhi experimental, production ke liye nahi).
+  - **Nahi sikhaya:** #60 se Humanizer do baar nahi (sirf #62 wala ek file), Anthropic business plugins (Claude-app-only), Picsart Flow (NOT USEFUL).
+
 ## Naya kya hai (10 Dec 2026 — v4.2: 2 nayi skills + PWA live)
 
 - **📱 Ram Assistant PWA live** — https://ram-assistant-bot.onrender.com/app/ par installable app: mobile home screen se kholo, PIN se chat karo (same Render backend, isliye `/api/chat` par CORS problem nahi). `pwa/` folder me files hain (index, app.js, styles, manifest, service worker, SVG icon).

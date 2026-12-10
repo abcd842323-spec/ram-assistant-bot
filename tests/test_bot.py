@@ -173,4 +173,4 @@ def test_render_app_health():
     data = resp.get_json()
     assert data["ok"] is True
     assert data["bot"] == "ram-assistant"
-    assert data["skills"] == 26  # 3 seed + 20 reel-batch skills + 1 claude-explore + 2 (puter, freellmapi) (10 Dec 2026)
+    assert data["skills"] == 38  # 3 seed + 20 reel-batch skills + 1 claude-explore + 2 (puter, freellmapi) + 12 (reels #59-63) (10 Dec 2026)
