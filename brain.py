@@ -55,11 +55,17 @@ def build_prompt(user_text, skill=None, kb_summary=""):
     return "\n\n".join(parts)
 
 
+def has_key():
+    """GEMINI_API_KEY set hai ya nahi — bot ko batane ke liye, taaki
+    key na ho to Ram ko seedha bataya ja sake (chupchaap fail nahi)."""
+    return bool(os.environ.get("GEMINI_API_KEY", "").strip())
+
+
 def answer_with_gemini(user_text, skill=None, kb_summary=""):
     """Gemini se jawab lo, ya None (key nahi hai / call fail)."""
-    key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not key:
+    if not has_key():
         return None
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
     try:
         body = json.dumps(
             {"contents": [{"parts": [{"text": build_prompt(user_text, skill, kb_summary)}]}]}

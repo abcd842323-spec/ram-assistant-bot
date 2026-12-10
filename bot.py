@@ -13,7 +13,8 @@ nahi nikalta, koi scraping nahi karta — sirf Ram ke apne kaam ke liye hai.
 
 Commands:
   /start      — welcome + kya-kya kar sakta hai
-  /help       — saare commands
+  /help       — saare commands (chhoti list)
+  /madad      — POORI list, ek line me har kaam
   /links      — Ram ke important links
   /status     — sab kaam ka current status, ek jagah
   /yaad <text>    — note save karo
@@ -24,9 +25,17 @@ Commands:
   /skills     — seekhi hui skills ki list
   /skill <naam>   — ek skill dekho
   /sikhao <naam> | <instructions> — nayi skill sikhao (turant live)
+  /mausam <city>  — live mausam (Open-Meteo, free, no key)
+  /wiki <topic>   — Wikipedia summary
+  /calc <expr>    — safe calculator
+  /time       — aaj ki date + IST time
+  /kholo [naam]   — sites kholne ke buttons/links
   Photo ya document bhejo — data/files/ me save ho jayega
   Koi bhi text bhejo — pehle skills, phir knowledge base, phir (agar
   Gemini key hai) brain se jawab, warna note save
+
+Honest limit: Telegram bot phone ki app khud nahi khol sakta — /kholo
+sirf link/button bhejta hai, tap karne par site browser me khulti hai.
 
 Skills: skills/ folder me SKILL.md files hain. Ram /sikhao se nayi
 skill sikhata hai — restart ke bina turant live ho jati hai.
@@ -64,6 +73,7 @@ from telegram.ext import (
 from store import store
 import brain as brain_mod
 import skillkit
+import tools
 
 # --- .env file (PC run): env var set ho to use, warna .env se lo ---
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -135,6 +145,12 @@ WELCOME_TEXT = (
     "📁 /files — bheji hui save files\n"
     "🎓 /skills — jo skills maine seekhi hain\n"
     "📖 /sikhao <naam> | <instructions> — mujhe nayi skill sikhao\n"
+    "🌤️ /mausam <city> — live mausam\n"
+    "📚 /wiki <topic> — Wikipedia summary\n"
+    "🧮 /calc <expression> — hisaab karo\n"
+    "🕐 /time — aaj ki date aur IST time\n"
+    "🔗 /kholo — sites kholne ke buttons\n"
+    "🆘 /madad — poori list, ek line me har kaam\n"
     "❓ /help — saare commands\n\n"
     "Mujhse kuch bhi pooch sakte ho — pack, blog, Truelancer, Fiverr,\n"
     "Upwork, YouTube, ebook, PayPal, testing sites... Jo nahi pata\n"
@@ -146,6 +162,7 @@ HELP_TEXT = (
     "❓ Commands:\n\n"
     "/start — welcome\n"
     "/help — ye list\n"
+    "/madad — POORI list (har kaam, ek line me)\n"
     "/links — important links\n"
     "/status — sab kaam ka status\n"
     "/yaad <text> — note save karo\n"
@@ -155,10 +172,43 @@ HELP_TEXT = (
     "/files — save ki hui files dikhao\n"
     "/skills — seekhi hui skills ki list\n"
     "/skill <naam> — ek skill dekho\n"
-    "/sikhao <naam> | <instructions> — nayi skill sikhao\n\n"
+    "/sikhao <naam> | <instructions> — nayi skill sikhao\n"
+    "/mausam <city> — live mausam\n"
+    "/wiki <topic> — Wikipedia summary\n"
+    "/calc <expression> — hisaab karo\n"
+    "/time — aaj ki date aur IST time\n"
+    "/kholo [naam] — sites kholne ke buttons\n\n"
     "Photo ya document bhejo — save ho jayega.\n"
     "Koi bhi sawal likho — pehle skills, phir knowledge base, phir\n"
     "brain (agar Gemini key lagi hai) se jawab dunga, warna note save."
+)
+
+MADAD_TEXT = (
+    "🆘 Madad — main ye sab kar sakta hun:\n\n"
+    "👋 /start — welcome\n"
+    "📝 /yaad <text> — note save karo\n"
+    "📋 /notes — save kiye hue notes dikhao\n"
+    "⏰ /remind <text> — reminder save karo\n"
+    "🔔 /reminders — reminders dikhao\n"
+    "📁 /files — bheji hui files dikhao (photo/document bhej kar save karo)\n"
+    "🔗 /links — tumhare important links\n"
+    "📊 /status — sab kaam ka current status\n"
+    "🎓 /skills — seekhi hui skills ki list\n"
+    "📖 /skill <naam> — ek skill dekho\n"
+    "✏️ /sikhao <naam> | <instructions> — mujhe nayi skill sikhao\n"
+    "🌤️ /mausam <city> — kisi bhi sheher ka live mausam (default: Sonbhadra)\n"
+    "📚 /wiki <topic> — Wikipedia se chhota summary\n"
+    "🧮 /calc <expression> — hisaab karo (jaise /calc 150*12)\n"
+    "🕐 /time — aaj ki date aur IST time\n"
+    "🔗 /kholo — sites kholne ke buttons (YouTube, Gmail, Blogger...)\n"
+    "❓ /help — chhoti command list\n"
+    "🆘 /madad — ye poori list\n\n"
+    "💬 Seedha sawal bhi likh sakte ho — pehle skills, phir knowledge\n"
+    "base, phir Gemini brain (agar key lagi hai) se jawab dunga.\n\n"
+    "⚠️ Main ye nahi kar sakta: video banana, YouTube upload karna,\n"
+    "PC ki files kholna, phone ki app khud kholna. /kholo sirf link\n"
+    "bhejta hai — tap karne par site browser me khulti hai. "
+    "PC wala kaam karne ke liye PC par Claude Code chahiye."
 )
 
 LINKS_TEXT = (
@@ -332,7 +382,8 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         [InlineKeyboardButton("🔗 Links", callback_data="links"),
          InlineKeyboardButton("📊 Status", callback_data="status")],
         [InlineKeyboardButton("📝 Notes", callback_data="notes"),
-         InlineKeyboardButton("❓ Help", callback_data="help")],
+         InlineKeyboardButton("🔗 Kholo", callback_data="kholo")],
+        [InlineKeyboardButton("🆘 Madad", callback_data="madad")],
     ])
     await update.message.reply_text(WELCOME_TEXT, reply_markup=keyboard)
 
@@ -368,6 +419,14 @@ async def on_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await _send_notes(query.message)
     elif query.data == "help":
         await query.message.reply_text(HELP_TEXT)
+    elif query.data == "madad":
+        await query.message.reply_text(MADAD_TEXT)
+    elif query.data == "kholo":
+        await query.message.reply_text(
+            "🔗 Kholna hai to button par tap karo — link tumhare browser me khul jayega.\n\n"
+            + tools.KHOLO_NOTE,
+            reply_markup=_kholo_keyboard(),
+        )
 
 
 async def yaad(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -440,6 +499,82 @@ async def files_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         lines.append(f"{i}. {name}")
     lines.append("\nFile wapas chahiye to Muse ko naam batao.")
     await update.message.reply_text("\n".join(lines))
+
+
+# --- Built-in tools: /mausam, /wiki, /calc, /time, /kholo, /madad ---
+
+def _kholo_keyboard():
+    """Kholo links ka inline keyboard — 2 buttons per row."""
+    rows = []
+    links = tools.KHOLO_LINKS
+    for i in range(0, len(links), 2):
+        row = [InlineKeyboardButton(name, url=url) for name, url in links[i:i + 2]]
+        rows.append(row)
+    return InlineKeyboardMarkup(rows)
+
+
+async def mausam(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not _is_owner(update):
+        return
+    city = " ".join(context.args).strip() or "Sonbhadra"
+    await update.message.reply_text(tools.weather_text(city), disable_web_page_preview=True)
+
+
+async def wiki(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not _is_owner(update):
+        return
+    topic = " ".join(context.args).strip()
+    if not topic:
+        await update.message.reply_text("Likho: /wiki <topic> — jaise /wiki Taj Mahal")
+        return
+    await update.message.reply_text(tools.wiki_text(topic), disable_web_page_preview=True)
+
+
+async def calc(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not _is_owner(update):
+        return
+    expr = " ".join(context.args).strip()
+    await update.message.reply_text(tools.calc_text(expr))
+
+
+async def time_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not _is_owner(update):
+        return
+    await update.message.reply_text(tools.ist_time_text())
+
+
+async def kholo(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Sites kholne ke buttons/links. IMPORTANT: bot phone ki app khud nahi
+    khol sakta — sirf link bhejta hai, tap karne par browser me khulti hai."""
+    if not _is_owner(update):
+        return
+    name = " ".join(context.args).strip()
+    if name:
+        found = tools.find_kholo_link(name)
+        if found:
+            link_name, url = found
+            await update.message.reply_text(
+                f"🔗 {link_name}:\n{url}\n\n"
+                "👆 Link par tap karo — tumhare browser me khul jayega.\n\n"
+                + tools.KHOLO_NOTE,
+                disable_web_page_preview=True,
+            )
+        else:
+            await update.message.reply_text(
+                f"❌ '{name}' ka link nahi mila. /kholo se saari links dekho."
+            )
+        return
+    await update.message.reply_text(
+        "🔗 Kholna hai to button par tap karo — link tumhare browser me khul jayega.\n\n"
+        + tools.KHOLO_NOTE,
+        reply_markup=_kholo_keyboard(),
+    )
+
+
+async def madad(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not _is_owner(update):
+        return
+    await update.message.reply_text(MADAD_TEXT)
 
 
 # --- Skills: /skills, /skill, /sikhao ---
@@ -549,13 +684,30 @@ async def on_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(f"❌ Photo save nahi ho payi: {e}")
 
 
+def _note_fallback_text(n):
+    """Note-save wala jawab. Gemini key na ho to seedha batao ki brain
+    ON nahi hai — kabhi ye mat dikhao ki main khud jawab de dunga.
+    'Muse check karega' sirf note-save wali line me aata hai."""
+    if brain_mod.has_key():
+        return (
+            f"📝 Ye mere knowledge base me nahi hai — note #{n} save kar diya hai, "
+            "Muse check karke jawab dega."
+        )
+    return (
+        f"📝 Ye mere knowledge base me nahi hai — note #{n} save kar diya hai.\n"
+        "⚠️ Mera Gemini brain abhi ON nahi hai (key set nahi hai), isliye main "
+        "iska jawab khud nahi de paya. Note save hai — Muse check karke jawab dega."
+    )
+
+
 async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Free text — jawab ka order:
     1. Agar /sikhao ke baad instructions ka wait hai to skill save karo.
     2. Skills me match dhoondho (Ram ki sikhayi hui).
     3. Brain (Gemini, agar key hai) — skill + status ke saath.
     4. Knowledge base.
-    5. Kuch na mile to note save karo (Muse check karega)."""
+    5. Kuch na mile to note save karo. Key na ho to seedha batao ki
+       Gemini brain ON nahi hai — jawab dene ka vaada mat karo."""
     if not _is_owner(update):
         return
     text = (update.message.text or "").strip()
@@ -593,12 +745,9 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if answer:
         await update.message.reply_text(answer, disable_web_page_preview=True)
         return
-    # 5. Note save karo.
+    # 5. Note save karo. Key na ho to seedha batao ki brain ON nahi hai.
     n = _add_note(text, tag="muse-check")
-    await update.message.reply_text(
-        f"📝 Ye mere knowledge base me nahi hai — note #{n} save kar diya hai, "
-        "Muse check karke jawab dega."
-    )
+    await update.message.reply_text(_note_fallback_text(n))
 
 
 async def on_unknown_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -622,6 +771,12 @@ def register_handlers(application):
     application.add_handler(CommandHandler("skills", skills_cmd))
     application.add_handler(CommandHandler("skill", skill_cmd))
     application.add_handler(CommandHandler("sikhao", sikhao))
+    application.add_handler(CommandHandler("mausam", mausam))
+    application.add_handler(CommandHandler("wiki", wiki))
+    application.add_handler(CommandHandler("calc", calc))
+    application.add_handler(CommandHandler("time", time_cmd))
+    application.add_handler(CommandHandler("kholo", kholo))
+    application.add_handler(CommandHandler("madad", madad))
     application.add_handler(CallbackQueryHandler(on_button))
     application.add_handler(MessageHandler(filters.Document.ALL, on_document))
     application.add_handler(MessageHandler(filters.PHOTO, on_photo))

@@ -4,8 +4,23 @@ Ram Mahadev ka personal assistant bot. Sirf Ram ko jawab deta hai
 (Telegram ID `5802852969`) — koi aur message kare to ignore karta hai.
 Mobile aur computer — dono se Telegram par chalta hai.
 
-## Naya kya hai (10 Dec 2026 update)
+## Naya kya hai (10 Dec 2026 update — tools upgrade)
 
+- **🛠️ Built-in tools — bot ab ASLI kaam karta hai!** Bina Gemini key
+  ke bhi, free APIs se (koi key nahi, koi paisa nahi):
+  - `🌤️ /mausam <city>` — live mausam, Open-Meteo se (default: Sonbhadra)
+  - `📚 /wiki <topic>` — Wikipedia se chhota summary + link
+  - `🧮 /calc <expression>` — safe calculator (sirf numbers + - * / % ** ( ))
+  - `🕐 /time` — aaj ki date aur IST time
+  - `🔗 /kholo` — sites kholne ke buttons (YouTube, Google, Gmail,
+    Blogger, Truelancer, GitHub, Render, ChatGPT, Claude); `/kholo <naam>`
+    se ek link seedha
+  - `🆘 /madad` — poori list, har kaam ek line me
+- **⚠️ Gemini brain band hone par seedha batata hai** — key set nahi hai
+  to bot ab ye nahi kehta ki "Muse check karke jawab dega" jaise woh
+  khud jawab dega. Ab saaf likhta hai: "Mera Gemini brain abhi ON nahi
+  hai (key set nahi hai), isliye main iska jawab khud nahi de paya" —
+  aur sawal note karke save kar leta hai.
 - **🎓 Skills — bot seekhta hai!** Ram `/sikhao` se koi bhi skill sikha
   sakta hai, aur bot turant use karne lagta hai — restart nahi chahiye.
   Skills `skills/` folder me `SKILL.md` files hain.
@@ -21,6 +36,8 @@ Mobile aur computer — dono se Telegram par chalta hai.
   League, Truelancer, hotels — sab taza status.
 
 **Ye bot kya karta hai:**
+- 🛠️ **Built-in tools** — `/mausam`, `/wiki`, `/calc`, `/time`, `/kholo`,
+  `/madad` (upar dekho) — ye bina Gemini key ke bhi chalte hain.
 - ❓ Sawalon ka jawab — blog, pack (₹199, UPI `8543083014@mbk`),
   Truelancer, Fiverr, Upwork, LittleMRhymes, Bhai_740, KDP ebook, PayPal,
   UserTesting / Userlytics / TesterWork, Stickman channels, TeePublic,
@@ -73,6 +90,8 @@ skill dekho. Skill turant live hoti hai — restart nahi chahiye.
 |---|---|
 | `bot.py` | Saare handlers — polling se bhi chal sakta hai (local/PC) |
 | `render_app.py` | Flask webhook app — Render par ye chalta hai |
+| `tools.py` | Built-in tools — mausam, wiki, calc, time, kholo (sirf stdlib) |
+| `tests/` | Tests — `bash tests/run_tests.sh` se chalao (55 tests) |
 | `skillkit.py` | Skills load/match/teach karne ka code |
 | `brain.py` | Optional free Gemini brain (sirf stdlib, koi SDK nahi) |
 | `health.py` | Local health page — 127.0.0.1:8000 (sirf PC mode) |
@@ -141,9 +160,17 @@ skill dekho. Skill turant live hoti hai — restart nahi chahiye.
 
 ## Honest limits — ye bot kya nahi kar sakta
 
+- **Phone ki app khud nahi khol sakta** — `/kholo` sirf link/button
+  bhejta hai; tap karne par site tumhare browser me khulti hai.
+  "YouTube kholo" bolne par bot link dega, app khud nahi kholega —
+  ye Telegram ki limit hai, bot ki nahi.
 - **PC band = bot band** (PC wale tareeke me). 24x7 ke liye Render use karo.
+- **Free Render idle par so jata hai** — ~15 min baad pehla reply
+  ~50 sec late ho sakta hai. Uske baad normal chalega.
 - **Gemini free tier ki limits hoti hain** (requests/minute, daily quota).
   Limit cross ho to bot chupchaap knowledge-base jawab par wapas aa jata hai.
+  **Key set nahi hai to brain bilkul kaam nahi karta** — tab bot seedha
+  batata hai ki brain ON nahi hai, aur sawal note karke save kar leta hai.
 - **Ye bot PC ke files, video rendering ya YouTube Studio uploads nahi kar
   sakta.** Telegram bot sirf message bhej sakta hai — wo computer par
   baith kar kaam nahi kar sakta. Asli power ke liye apne PC par
@@ -166,3 +193,16 @@ cp .env.example .env   # .env me apna token bharo
 LOCAL_HEALTH=1 python3 bot.py --local
 # Health: http://127.0.0.1:8000/health
 ```
+
+## Tests — `bash tests/run_tests.sh`
+
+55 tests (pytest) — calculator, mausam, wiki, time, kholo, /madad text,
+fallback message (Gemini key on/off), handler wiring, skillkit regression
+(3 seed skills), Render health endpoint. Live API tests (Open-Meteo,
+Wikipedia) network fail hone par skip hote hain, fail nahi.
+
+```bash
+bash tests/run_tests.sh   # pehli baar /tmp me test venv banata hai
+```
+
+Koi naya tool ya command add karo to uska test bhi `tests/` me add karo.
