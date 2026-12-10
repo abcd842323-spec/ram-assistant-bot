@@ -36,11 +36,14 @@ from collections import deque
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 
 import bot as ram_bot
 
 app = Flask(__name__)
+
+# --- Ram Assistant PWA — same origin, isliye /api/chat par CORS problem nahi ---
+PWA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pwa")
 
 # --- /chat rate limit: 30 requests/min per IP (in-memory) ---
 _CHAT_RATE = {}
@@ -147,6 +150,13 @@ def _process_update(data):
             await application.shutdown()
 
     asyncio.run(_run())
+
+
+@app.route("/app/")
+@app.route("/app/<path:filename>")
+def pwa(filename="index.html"):
+    # Ram Assistant PWA — same origin, isliye /api/chat par CORS problem nahi.
+    return send_from_directory(PWA_DIR, filename)
 
 
 @app.route("/", methods=["GET"])

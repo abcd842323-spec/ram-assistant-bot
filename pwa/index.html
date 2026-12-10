@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b5fff">
+<title>Ram Assistant</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>🤖 Ram Assistant</h1>
+  <p id="status-line"><small>Checking bot status…</small></p>
+</header>
+
+<nav id="tabs">
+  <button data-tab="chat" class="active">💬 Chat</button>
+  <button data-tab="tools">🛠️ Tools</button>
+  <button data-tab="notes">📝 Notes</button>
+  <button data-tab="reminders">⏰ Yaad</button>
+  <button data-tab="links">🔗 Links</button>
+  <button data-tab="about">ℹ️ About</button>
+</nav>
+
+<main>
+  <!-- CHAT -->
+  <section id="tab-chat" class="tab active">
+    <div id="chat-log"></div>
+    <div id="pin-row">
+      <input id="pin" type="password" inputmode="numeric" placeholder="PIN (4–8 digit)" autocomplete="off">
+      <label class="remember"><input type="checkbox" id="remember-pin"> Is phone par PIN yaad rakho</label>
+    </div>
+    <div class="row">
+      <textarea id="msg" rows="2" placeholder="Apna sawal likho… (jaise: aaj ka mausam, ek PDF banao, Truelancer status)"></textarea>
+      <button id="send-btn">Bhejo ➤</button>
+    </div>
+    <p class="hint">Chat tumhare Telegram bot (@ApnaTimeAayega740_bot) ke free brain — Gemini / Groq / OpenRouter — se jawab deta hai. PIN wahi hai jo Render env me <b>CHAT_PIN</b> me set hai. PIN set nahi hai to pehle use set karo (INSTALL.md dekho).</p>
+    <div class="quick">
+      <button data-q="Aaj ka status batao">📊 Status</button>
+      <button data-q="Mere saare important links dikhao">🔗 Links</button>
+      <button data-q="Stickman What If ka latest status kya hai?">▶️ Stickman</button>
+      <button data-q="Aaj ke liye ek morning brief banao">🌅 Morning brief</button>
+    </div>
+  </section>
+
+  <!-- TOOLS -->
+  <section id="tab-tools" class="tab">
+    <h2>🌤️ Mausam</h2>
+    <div class="row">
+      <input id="wx-city" type="text" placeholder="Sheher — jaise Sonbhadra" value="Sonbhadra">
+      <button id="wx-btn">Dekho</button>
+    </div>
+    <div id="wx-out" class="out"></div>
+
+    <h2>📚 Wikipedia</h2>
+    <div class="row">
+      <input id="wiki-q" type="text" placeholder="Topic — jaise Photosynthesis">
+      <button id="wiki-btn">Dhoondho</button>
+    </div>
+    <div id="wiki-out" class="out"></div>
+
+    <h2>🧮 Calculator</h2>
+    <div class="row">
+      <input id="calc-in" type="text" inputmode="decimal" placeholder="jaise 150000*15 ya (250+750)/2">
+      <button id="calc-btn">=</button>
+    </div>
+    <div id="calc-out" class="out"></div>
+
+    <h2>🕐 Time (IST)</h2>
+    <div id="clock" class="out"></div>
+  </section>
+
+  <!-- NOTES -->
+  <section id="tab-notes" class="tab">
+    <h2>📝 Notes — sirf is phone par</h2>
+    <div class="row">
+      <input id="note-in" type="text" placeholder="Note likho…">
+      <button id="note-add">Save karo</button>
+    </div>
+    <ul id="notes-list" class="list"></ul>
+    <p class="hint">Ye notes sirf is phone ke browser me save hote hain. Telegram bot par <b>/yaad</b> se save kiya hua note yahan nahi dikhega — wo bot me hi rehta hai. Phone ka browser data clear karoge to ye notes mit jayenge.</p>
+  </section>
+
+  <!-- REMINDERS -->
+  <section id="tab-reminders" class="tab">
+    <h2>⏰ Reminders — jab app khologe tab yaad dilayega</h2>
+    <div class="row">
+      <input id="rem-in" type="text" placeholder="Kya yaad dilana hai?">
+      <input id="rem-when" type="datetime-local">
+      <button id="rem-add">Set karo</button>
+    </div>
+    <ul id="rem-list" class="list"></ul>
+    <p class="hint"><b>Honest baat:</b> ye web app band ho ya phone band ho to alarm nahi bajega — sirf jab app khula hoga tab due reminders dikhenge. Waqt par pakka yaad dilane ke liye Telegram bot par <b>/remind</b> use karo (wo bhi list save karta hai), ya phone ka alarm/clock app use karo.</p>
+  </section>
+
+  <!-- LINKS -->
+  <section id="tab-links" class="tab">
+    <h2>🔗 Ram ke important links</h2>
+    <ul class="list links" id="links-list"></ul>
+    <h2>🚀 Jaldi kholo</h2>
+    <ul class="list links" id="kholo-list"></ul>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="tab-about" class="tab">
+    <h2>ℹ️ Ye app kya kar sakta hai — aur kya nahi</h2>
+    <h3>✅ Kar sakta hai</h3>
+    <ul>
+      <li>Free brain (Gemini / Groq / OpenRouter) se chat — sawal-jawab, summary, plan</li>
+      <li>Mausam, Wikipedia, calculator, IST time — bina kisi key ke</li>
+      <li>Notes aur reminders (is phone par)</li>
+      <li>Telegram bot se: /pdf, /app, /photo, /code, /video prep, 24 skills</li>
+      <li>Link padh kar summary (/link bot me)</li>
+    </ul>
+    <h3>❌ Nahi kar sakta (FoneClaw kar sakta hai)</h3>
+    <ul>
+      <li>Phone ki settings on/off (Wi-Fi, Bluetooth, flight mode) — sirf native Android app kar sakta hai</li>
+      <li>SMS / notifications padhna, dusre apps kholna ya control karna</li>
+      <li>Screen padh kar tap/swipe karna (Accessibility control)</li>
+      <li>Waqt par khud message bhej kar yaad dilana (auto-push)</li>
+      <li>Video render karna — wo PC par Claude Code se hota hai</li>
+    </ul>
+    <p><b>FoneClaw chahiye to:</b> Play Store se <b>FoneClaw Lite</b> FREE install karo — wahi asli phone-control app hai. Is PWA ko uska replacement mat samjho; ye tumhare Telegram bot ka home-screen version hai.</p>
+    <p class="hint">Version 1.0 — 10 Dec 2026. Backend: https://ram-assistant-bot.onrender.com — free Render + free brains. Koi API key is app me nahi hai; keys sirf Render ke Environment me rehti hain.</p>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
