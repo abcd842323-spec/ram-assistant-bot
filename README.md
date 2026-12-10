@@ -5,6 +5,15 @@ Ram Mahadev ka personal assistant bot. Sirf Ram ko jawab deta hai
 Mobile aur computer — dono se Telegram par chalta hai. Ab mobile
 browser se bhi chat kar sakte ho — `/chat` page (PIN-protected) dekho.
 
+## Naya kya hai (10 Dec 2026 — v4: 20 nayi skills)
+
+- **🎓 20 nayi skills** — 10 Dec ke verified reel batch se sikhayi gayi (3 seed + 20 = 23 total). Hinglish me, har ek me free-vs-paid sachchai ke saath:
+  - **Free AI coding:** `qwen4-local-setup` (Ollama + Claude Code, offline), `nvidia-nim-free` (Nemotron 3 Ultra free endpoint, ~40 req/min, 10k/day), `claude-code-plugins-essentials` (Playwright, Headroom, Humanizer, Marketing Skills), `claude-code-plugins-safety` (SkillSpector scan, Ponytail, Agent Reach, free-model router), `claude-code-templates` (1,980+ components, aitmpl.com), `claude-agent-sdk` (Python se Claude Code chalao — paid credits chahiye), `devtoys` (30+ offline dev tools).
+  - **Apna assistant:** `openjarvis` (Stanford ka free local Jarvis + morning digest), `harness2-self-improvement` (Propose-Probe-Compose + lessons library), `microsoft-clarity-mcp` (free analytics Claude Code se jodo), `edgeever-notes` (free self-hosted notes).
+  - **Content & design:** `uplika-marketing-team` (8-department blueprint — Claude Pro/Max chahiye), `open-montage-clip-factory` (long video → Shorts, AI clips ~$1-3), `nano-banana-3` (image element-editing: isolate, layers, hex recolor, transparent export), `ai-literacy-basics` (loss, perplexity, post-training seedhi bhasha me).
+  - **Commands/workflows:** `/github` (`github-command` — GitDiagram/Gitingest/github.dev, public repos only), `/diagram` (`diagram-command` — branded HTML/SVG diagrams), `/review` (`review-workflow` — second-model review + integration test + security checklist), `/design` (`design-command` — 7-prompt agency brief).
+  - **SCAM items kabhi nahi sikhaye gaye** — Claude Fable/Ads phishing, "uncensored models illegal" bait, ₹10,700/day WhatsApp funnel — ye bot ko nahi sikhaye gaye aur kabhi nahi sikhaye jayenge.
+
 ## Naya kya hai (10 Dec 2026 — v3 upgrade)
 
 - **🧠 FREE brains aur jud gaye** — Gemini (free, primary) ke saath ab
