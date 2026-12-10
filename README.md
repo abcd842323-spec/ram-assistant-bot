@@ -5,6 +5,12 @@ Ram Mahadev ka personal assistant bot. Sirf Ram ko jawab deta hai
 Mobile aur computer — dono se Telegram par chalta hai. Ab mobile
 browser se bhi chat kar sakte ho — `/chat` page (PIN-protected) dekho.
 
+## Naya kya hai (10 Dec 2026 — v4.2: 2 nayi skills + PWA live)
+
+- **📱 Ram Assistant PWA live** — https://ram-assistant-bot.onrender.com/app/ par installable app: mobile home screen se kholo, PIN se chat karo (same Render backend, isliye `/api/chat` par CORS problem nahi). `pwa/` folder me files hain (index, app.js, styles, manifest, service worker, SVG icon).
+- **🆓 `puter-free-models` skill** — Puter free account se browser me 400+ models + Claude Code tutorial; "secret step" sirf UI navigation hai. Caveats ke saath: model ke naam Puter ke labels hain ("Claude Fable 5.2" ka Anthropic source nahi hai — ye Fable phishing se alag cheez hai), "free, unlimited" fair-use limits ke andar hai; creator ka WhatsApp channel join mat karo.
+- **🔀 `freellmapi-router` skill** — FreeLLMAPI local router (GitHub tashfeenahmed/freellmapi, MIT, ~28K stars) 34 providers ke free tiers ke upar; `setup-claude` command, auto-fallback. Caveats ke saath: ~7.4B tokens/month stacked total hai (per-user grant nahi), no frontier models, din ke end me quality gir sakti hai, personal use ke liye hai. (24 + 2 = 26 total skills; #58 Picsart Flow NOT USEFUL hai, isliye nahi sikhaya.)
+
 ## Naya kya hai (10 Dec 2026 — v4.1: Claude Explore skill)
 
 - **🔍 `claude-explore` skill** — Claude Explore (9 Dec 2026 beta, claude.ai/explore) ka guide: public apps gallery browse karo, "Make your own" se private copy banao, seedhe shabdon me changes bolo — bina coding ke. Caveats ke saath: apni copy ke liye Claude account chahiye, public username Ultra (paid) perk hai, aur ye bot khud is tarah app nahi bana sakta — sirf rasta samjha sakta hai. (23 + 1 = 24 total skills)
