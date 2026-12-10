@@ -30,18 +30,30 @@ Commands:
   /calc <expr>    — safe calculator
   /time       — aaj ki date + IST time
   /kholo [naam]   — sites kholne ke buttons/links
+  /brain      — kaun se AI brains ON hain (Gemini/DeepSeek/OpenAI/Anthropic)
+  /photo <prompt> — free AI image banao (Pollinations, koi key nahi)
+  /code <task>    — brain se code likhwao, file bhejta hai
+  /video <topic>  — video PREP: Manim script + voiceover + shot list
+                    (Render par video render NAHI hota — PC par Claude Code
+                    se render karna padta hai, command batata hai)
+  /github repos   — GitHub repos + latest commit (GITHUB_PAT chahiye)
+  /render status  — Render services + last deploy (RENDER_API_KEY chahiye)
   Photo ya document bhejo — data/files/ me save ho jayega
   Koi bhi text bhejo — pehle skills, phir knowledge base, phir (agar
-  Gemini key hai) brain se jawab, warna note save
+  koi brain key hai) brain se jawab, warna note save
 
 Honest limit: Telegram bot phone ki app khud nahi khol sakta — /kholo
 sirf link/button bhejta hai, tap karne par site browser me khulti hai.
+Render (free server) par video render nahi hota — sirf video ki taiyaari
+(script/voiceover/shot list) banti hai; render PC par hota hai.
 
 Skills: skills/ folder me SKILL.md files hain. Ram /sikhao se nayi
 skill sikhata hai — restart ke bina turant live ho jati hai.
-Brain (optional, free): GEMINI_API_KEY set ho to Google Gemini
-gemini-2.0-flash se jawab banta hai; key na ho ya call fail ho to
-chupchaap knowledge-base/skills jawab par wapas aa jata hai.
+Brain (multi-brain, sab optional): GEMINI_API_KEY (free) primary;
+DEEPSEEK_API_KEY / OPENAI_API_KEY / ANTHROPIC_API_KEY (paid, Ram ki
+marzi) set hon to wo bhi try hote hain — order Gemini -> DeepSeek ->
+OpenAI -> Anthropic. Koi key na ho ya call fail ho to chupchaap
+knowledge-base/skills jawab par wapas aa jata hai.
 Local health page: PC par `python bot.py --local` chalao to
 http://127.0.0.1:8000/health par status milta hai.
 
@@ -57,6 +69,7 @@ me mat bhejo. Ye bot sirf Ram (Telegram ID 5802852969) ko jawab deta hai —
 koi aur message kare to ignore karta hai.
 """
 
+import io
 import os
 import re
 
@@ -72,6 +85,7 @@ from telegram.ext import (
 
 from store import store
 import brain as brain_mod
+import integrations
 import skillkit
 import tools
 
@@ -150,6 +164,12 @@ WELCOME_TEXT = (
     "🧮 /calc <expression> — hisaab karo\n"
     "🕐 /time — aaj ki date aur IST time\n"
     "🔗 /kholo — sites kholne ke buttons\n"
+    "🧠 /brain — kaun se AI brains ON hain\n"
+    "🖼️ /photo <prompt> — free AI image banao\n"
+    "💻 /code <task> — brain se code likhwao\n"
+    "🎬 /video <topic> — video ki taiyaari (script + voiceover)\n"
+    "🐙 /github repos — GitHub repos + latest commit\n"
+    "☁️ /render status — Render services + last deploy\n"
     "🆘 /madad — poori list, ek line me har kaam\n"
     "❓ /help — saare commands\n\n"
     "Mujhse kuch bhi pooch sakte ho — pack, blog, Truelancer, Fiverr,\n"
@@ -177,10 +197,16 @@ HELP_TEXT = (
     "/wiki <topic> — Wikipedia summary\n"
     "/calc <expression> — hisaab karo\n"
     "/time — aaj ki date aur IST time\n"
-    "/kholo [naam] — sites kholne ke buttons\n\n"
+    "/kholo [naam] — sites kholne ke buttons\n"
+    "/brain — kaun se AI brains ON hain\n"
+    "/photo <prompt> — free AI image banao\n"
+    "/code <task> — brain se code likhwao\n"
+    "/video <topic> — video ki taiyaari (script + voiceover)\n"
+    "/github repos — GitHub repos + latest commit\n"
+    "/render status — Render services + last deploy\n\n"
     "Photo ya document bhejo — save ho jayega.\n"
     "Koi bhi sawal likho — pehle skills, phir knowledge base, phir\n"
-    "brain (agar Gemini key lagi hai) se jawab dunga, warna note save."
+    "brain (agar koi key lagi hai) se jawab dunga, warna note save."
 )
 
 MADAD_TEXT = (
@@ -201,14 +227,23 @@ MADAD_TEXT = (
     "🧮 /calc <expression> — hisaab karo (jaise /calc 150*12)\n"
     "🕐 /time — aaj ki date aur IST time\n"
     "🔗 /kholo — sites kholne ke buttons (YouTube, Gmail, Blogger...)\n"
+    "🧠 /brain — kaun se AI brains ON hain (Gemini/DeepSeek/OpenAI/Anthropic)\n"
+    "🖼️ /photo <prompt> — free AI image banao (Pollinations, koi key nahi)\n"
+    "💻 /code <task> — brain se code likhwao, file bhejta hai (jaise /code python EMI calculator)\n"
+    "🎬 /video <topic> — video ki TAIYAARI: Manim script + voiceover + shot list, files bhejta hai\n"
+    "🐙 /github repos — GitHub repos + latest commit (GITHUB_PAT chahiye)\n"
+    "☁️ /render status — Render services + last deploy (RENDER_API_KEY chahiye)\n"
     "❓ /help — chhoti command list\n"
     "🆘 /madad — ye poori list\n\n"
     "💬 Seedha sawal bhi likh sakte ho — pehle skills, phir knowledge\n"
-    "base, phir Gemini brain (agar key lagi hai) se jawab dunga.\n\n"
-    "⚠️ Main ye nahi kar sakta: video banana, YouTube upload karna,\n"
-    "PC ki files kholna, phone ki app khud kholna. /kholo sirf link\n"
-    "bhejta hai — tap karne par site browser me khulti hai. "
-    "PC wala kaam karne ke liye PC par Claude Code chahiye."
+    "base, phir brain (agar koi key lagi hai) se jawab dunga.\n\n"
+    "⚠️ Main ye nahi kar sakta: video RENDER karna (Render server par\n"
+    "professional video nahi banta — /video sirf script + voiceover +\n"
+    "shot list banata hai, render PC par Claude Code + Manim se hota hai),\n"
+    "YouTube upload karna, PC ki files kholna, phone ki app khud kholna,\n"
+    "web browse karna jaise Muse karta hai. /kholo sirf link bhejta hai —\n"
+    "tap karne par site browser me khulti hai. PC wala kaam karne ke liye\n"
+    "PC par Claude Code chahiye."
 )
 
 LINKS_TEXT = (
@@ -577,6 +612,396 @@ async def madad(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(MADAD_TEXT)
 
 
+# --- v2: /brain, /photo, /code, /video, /github, /render ---
+
+_BRAIN_INFO = (
+    "Gemini — FREE key (aistudio.google.com), pehle se live hai.\n"
+    "DeepSeek / OpenAI / Anthropic — PAID keys hain. Key kharidna ya "
+    "nahi, ye sirf tumhara faisla hai — bot khud kabhi account ya "
+    "key nahi banata, aur bina key ke bhi poora kaam karta hai."
+)
+
+
+def brain_status_text():
+    """Kaun se brains ON hain — /brain aur web chat dono ke liye."""
+    active = brain_mod.active_brains()
+    lines = ["🧠 Brain status:"]
+    for name, model in [
+        ("Gemini", brain_mod.MODEL),
+        ("DeepSeek", "deepseek-chat"),
+        ("OpenAI", "gpt-4o-mini"),
+        ("Anthropic", "claude-3-5-haiku-20241022"),
+    ]:
+        on = any(n == name for n, _ in active)
+        mark = "✅ ON" if on else "⚪ OFF (key nahi lagi)"
+        lines.append(f"• {name} ({model}) — {mark}")
+    if active:
+        order = " → ".join(n for n, _ in active)
+        lines.append("\nOrder: " + order + " (pehla working brain jeetta hai).")
+    else:
+        lines.append(
+            "\n⚠️ Koi brain ON nahi hai — jawab skills/knowledge base se "
+            "aayega. Gemini free key lagao to brain ON ho jayega."
+        )
+    lines.append("\n" + _BRAIN_INFO)
+    return "\n".join(lines)
+
+
+async def brain_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not _is_owner(update):
+        return
+    await update.message.reply_text(brain_status_text())
+
+
+async def photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Free AI image — Pollinations (koi key nahi)."""
+    if not _is_owner(update):
+        return
+    prompt = " ".join(context.args).strip()
+    if not prompt:
+        await update.message.reply_text(
+            "Likho: /photo <prompt> — jaise /photo cute panda with new year hat"
+        )
+        return
+    if len(prompt) > 300:
+        prompt = prompt[:300]
+    try:
+        result = tools.fetch_pollinations_image(prompt)
+    except Exception:
+        await update.message.reply_text(
+            "🖼️ Photo nahi ban payi (network problem ya Pollinations down hai). "
+            "Thodi der baad /photo dobara try karo."
+        )
+        return
+    if not result:
+        await update.message.reply_text(
+            "🖼️ Photo nahi ban payi — Pollinations se image nahi mili. "
+            "Prompt badal kar dobara try karo."
+        )
+        return
+    data, _content_type = result
+    try:
+        await update.message.reply_photo(
+            photo=io.BytesIO(data),
+            caption="🖼️ " + prompt + "\n\nFree AI image (Pollinations).",
+        )
+    except Exception:
+        await update.message.reply_text(
+            "🖼️ Photo ban gayi thi, par Telegram ko bhejte waqt gadbad ho gayi. "
+            "Dobara try karo."
+        )
+
+
+_CODE_LANGS = {
+    "python": ("py", "Python"),
+    "py": ("py", "Python"),
+    "javascript": ("js", "JavaScript"),
+    "js": ("js", "JavaScript"),
+    "typescript": ("ts", "TypeScript"),
+    "ts": ("ts", "TypeScript"),
+    "html": ("html", "HTML"),
+    "css": ("css", "CSS"),
+    "bash": ("sh", "Bash"),
+    "shell": ("sh", "Bash"),
+    "sh": ("sh", "Bash"),
+    "java": ("java", "Java"),
+    "c": ("c", "C"),
+    "cpp": ("cpp", "C++"),
+    "c++": ("cpp", "C++"),
+    "go": ("go", "Go"),
+    "rust": ("rs", "Rust"),
+    "php": ("php", "PHP"),
+    "sql": ("sql", "SQL"),
+    "ruby": ("rb", "Ruby"),
+    "kotlin": ("kt", "Kotlin"),
+}
+
+_CODE_MAX_LINES = 300
+
+
+def _slug(text, fallback="code"):
+    slug = re.sub(r"[^a-z0-9]+", "_", (text or "").lower()).strip("_")
+    return (slug or fallback)[:30]
+
+
+def _extract_fenced_code(text):
+    """Pehla fenced code block nikalo — (code, baaki_text) ya (None, text)."""
+    m = re.search(r"```(?:[a-zA-Z0-9_+-]*)?\n(.*?)```", text, re.S)
+    if m:
+        return m.group(1).strip(), (text[: m.start()] + text[m.end():]).strip()
+    return None, text
+
+
+def _unique_path(filename):
+    path = os.path.join(FILES_DIR, filename)
+    if not os.path.exists(path):
+        return path
+    stem, ext = os.path.splitext(filename)
+    i = 2
+    while os.path.exists(os.path.join(FILES_DIR, f"{stem}_{i}{ext}")):
+        i += 1
+    return os.path.join(FILES_DIR, f"{stem}_{i}{ext}")
+
+
+async def code_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Brain se code likhwao — file bhejta hai + 2 line explanation."""
+    if not _is_owner(update):
+        return
+    raw = " ".join(context.args).strip()
+    if not raw:
+        await update.message.reply_text(
+            "Likho: /code <task> — jaise /code EMI calculator banao\n"
+            "Language bhi de sakte ho: /code python EMI calculator banao"
+        )
+        return
+    words = raw.split(None, 1)
+    lang_key = words[0].lower() if words else ""
+    if lang_key in _CODE_LANGS and len(words) > 1:
+        ext, lang_name = _CODE_LANGS[lang_key]
+        task = words[1]
+    else:
+        ext, lang_name = "py", "Python"
+        task = raw
+    if not brain_mod.has_any_brain():
+        await update.message.reply_text(
+            "💻 Code likhne ke liye brain chahiye — abhi koi brain ON nahi hai.\n"
+            "Gemini free key lagao (AI Studio se, free hai), phir /code try karo."
+        )
+        return
+    prompt = (
+        "Write complete working " + lang_name + " code for this task: " + task
+        + ". Return the code in ONE fenced code block, then a 2-line "
+        "Hinglish explanation after the block. No extra talk. "
+        "Keep the code under 300 lines, complete and runnable."
+    )
+    answer = brain_mod.answer_raw(prompt)
+    if not answer:
+        await update.message.reply_text(
+            "💻 Brain se code nahi mil paya (network ya quota problem). "
+            "Thodi der baad dobara try karo."
+        )
+        return
+    code, rest = _extract_fenced_code(answer)
+    if not code:
+        await update.message.reply_text(
+            "💻 Brain ne code wapas nahi diya — task ko aur saaf likh kar "
+            "dobara try karo (jaise /code python EMI calculator banao)."
+        )
+        return
+    lines = code.split("\n")
+    if len(lines) > _CODE_MAX_LINES:
+        code = "\n".join(lines[:_CODE_MAX_LINES])
+        truncated = True
+    else:
+        truncated = False
+    filename = "code_" + _slug(task) + "." + ext
+    path = _unique_path(filename)
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(code + "\n")
+        store.record_file(os.path.basename(path), os.path.getsize(path) // 1024, "")
+    except Exception:
+        await update.message.reply_text(
+            "💻 Code ban gaya tha, par file save nahi ho payi. Dobara try karo."
+        )
+        return
+    expl_lines = [l.strip() for l in rest.split("\n") if l.strip()][:2]
+    if expl_lines:
+        explanation = "\n".join(expl_lines)
+    else:
+        explanation = (
+            "Ye code '" + task + "' karta hai — " + lang_name + " me likha hai."
+        )
+    if truncated:
+        explanation += "\n⚠️ Code 300 lines se zyada tha, isliye pehli 300 lines bheji hain."
+    caption = "💻 " + explanation
+    try:
+        with open(path, "rb") as f:
+            await update.message.reply_document(
+                document=f, filename=os.path.basename(path), caption=caption
+            )
+    except Exception:
+        await update.message.reply_text(
+            "💻 Code file ban gayi thi, par Telegram ko bhejte waqt gadbad ho gayi. "
+            "Dobara try karo."
+        )
+
+
+def _extract_video_sections(answer):
+    """Brain ke jawab se (manim_code, voiceover, shots) nikalo.
+    Parse fail ho to (None, None, None)."""
+    code, rest = _extract_fenced_code(answer)
+    if not code:
+        return None, None, None
+    voiceover = ""
+    shots = ""
+    m_vo = re.search(r"VOICEOVER:\s*(.*?)(?=\nSHOTS:|\Z)", rest, re.S | re.I)
+    if m_vo:
+        voiceover = m_vo.group(1).strip()
+    m_sh = re.search(r"SHOTS:\s*(.*)", rest, re.S | re.I)
+    if m_sh:
+        shots = m_sh.group(1).strip()
+    return code, voiceover, shots
+
+
+async def video_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Video PREP skill — Manim script + voiceover + shot list banata hai.
+    HONEST LIMIT: Render par video render NAHI hota. Ye sirf taiyaari
+    hai; render PC par Claude Code + Manim se hota hai."""
+    if not _is_owner(update):
+        return
+    topic = " ".join(context.args).strip()
+    if not topic:
+        await update.message.reply_text(
+            "Likho: /video <topic> — jaise /video what if gravity stopped for 5 seconds\n"
+            "Bot script + voiceover + shot list banakar files bhejega."
+        )
+        return
+    if not brain_mod.has_any_brain():
+        await update.message.reply_text(
+            "🎬 Video prep ke liye brain chahiye — abhi koi brain ON nahi hai.\n"
+            "Gemini free key lagao (AI Studio se, free hai), phir /video try karo."
+        )
+        return
+    prompt = (
+        "Prepare a 30-60 second vertical 9:16 educational video about: "
+        + topic
+        + ". Reply in EXACTLY this format:\n\n"
+        "```python\n"
+        "<complete Manim Community Edition scene script, class X(Scene), "
+        "1080x1920 vertical, dark background, simple shapes and text>\n"
+        "```\n"
+        "VOICEOVER:\n"
+        "<English voiceover script, 60-90 words, hook first>\n"
+        "SHOTS:\n"
+        "<numbered shot list, one line per shot: time + visual + voiceover line>\n\n"
+        "No extra talk outside this format."
+    )
+    answer = brain_mod.answer_raw(prompt)
+    if not answer:
+        await update.message.reply_text(
+            "🎬 Brain se video prep nahi mil paya (network ya quota problem). "
+            "Thodi der baad dobara try karo."
+        )
+        return
+    slug = _slug(topic, "video")
+    code, voiceover, shots = _extract_video_sections(answer)
+    if not code:
+        # Parse fail — poora jawab ek file me bhej do.
+        path = _unique_path("video_" + slug + ".md")
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(answer)
+            store.record_file(os.path.basename(path), os.path.getsize(path) // 1024, "")
+            with open(path, "rb") as f:
+                await update.message.reply_document(
+                    document=f,
+                    filename=os.path.basename(path),
+                    caption=(
+                        "🎬 Video prep — '" + topic + "'\n"
+                        "Format thoda alag aaya, isliye poora jawab ek file me hai.\n\n"
+                        + _VIDEO_LIMIT_NOTE
+                    ),
+                )
+        except Exception:
+            await update.message.reply_text(
+                "🎬 Video prep ban gaya tha, par file bhejte waqt gadbad ho gayi. "
+                "Dobara try karo."
+            )
+        return
+    scene = "Scene"
+    m_scene = re.search(r"class\s+(\w+)\s*\(\s*Scene\s*\)", code)
+    if m_scene:
+        scene = m_scene.group(1)
+    files = []
+    try:
+        p_code = _unique_path("video_" + slug + "_manim.py")
+        with open(p_code, "w", encoding="utf-8") as f:
+            f.write(code + "\n")
+        store.record_file(os.path.basename(p_code), os.path.getsize(p_code) // 1024, "")
+        files.append(p_code)
+        if voiceover:
+            p_vo = _unique_path("video_" + slug + "_voiceover.txt")
+            with open(p_vo, "w", encoding="utf-8") as f:
+                f.write(voiceover + "\n")
+            store.record_file(os.path.basename(p_vo), os.path.getsize(p_vo) // 1024, "")
+            files.append(p_vo)
+        if shots:
+            p_sh = _unique_path("video_" + slug + "_shots.txt")
+            with open(p_sh, "w", encoding="utf-8") as f:
+                f.write(shots + "\n")
+            store.record_file(os.path.basename(p_sh), os.path.getsize(p_sh) // 1024, "")
+            files.append(p_sh)
+    except Exception:
+        await update.message.reply_text(
+            "🎬 Video prep ban gaya tha, par files save nahi ho payi. Dobara try karo."
+        )
+        return
+    names = ", ".join(os.path.basename(p) for p in files)
+    caption = (
+        "🎬 Video prep ready — '" + topic + "'\n"
+        "Files: " + names + "\n\n"
+        "⚠️ Ye RENDER nahi hai — sirf taiyaari hai (script + voiceover + shot list).\n\n"
+        "PC par render karne ke liye:\n"
+        "1) Ye files PC par ek folder me download karo.\n"
+        "2) Us folder me Claude Code kholo aur ye command chalao:\n"
+        "manim render -qm --format=mp4 -r 1080,1920 "
+        + os.path.basename(p_code) + " " + scene + "\n\n"
+        + _VIDEO_LIMIT_NOTE
+    )
+    try:
+        for p in files:
+            with open(p, "rb") as f:
+                await update.message.reply_document(
+                    document=f, filename=os.path.basename(p)
+                )
+        await update.message.reply_text(caption)
+    except Exception:
+        await update.message.reply_text(
+            "🎬 Files ban gayi thi, par Telegram ko bhejte waqt gadbad ho gayi. "
+            "Dobara try karo."
+        )
+
+
+_VIDEO_LIMIT_NOTE = (
+    "Sachchai: Render (free server) par professional video render nahi hota — "
+    "na Manim, na FFmpeg render. Bot sirf script, voiceover aur shot list "
+    "bana sakta hai. Asli render tumhare PC par Claude Code + Manim se hota hai."
+)
+
+
+async def github_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not _is_owner(update):
+        return
+    sub = " ".join(context.args).strip().lower()
+    if sub in ("repos", "repo", "list"):
+        await update.message.reply_text(
+            integrations.github_repos_text(), disable_web_page_preview=True
+        )
+        return
+    await update.message.reply_text(
+        "Likho: /github repos — tumhare GitHub repos + latest commit.\n"
+        "(GITHUB_PAT key lagi ho to hi chalega — nahi lagi to /github repos "
+        "me hi enable karne ke steps mil jayenge.)"
+    )
+
+
+async def render_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not _is_owner(update):
+        return
+    sub = " ".join(context.args).strip().lower()
+    if sub in ("status", "services", "list"):
+        await update.message.reply_text(
+            integrations.render_services_text(), disable_web_page_preview=True
+        )
+        return
+    await update.message.reply_text(
+        "Likho: /render status — Render services + last deploy.\n"
+        "(RENDER_API_KEY lagi ho to hi chalega — nahi lagi to /render status "
+        "me hi enable karne ke steps mil jayenge.)"
+    )
+
+
 # --- Skills: /skills, /skill, /sikhao ---
 
 async def skills_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -685,17 +1110,17 @@ async def on_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 def _note_fallback_text(n):
-    """Note-save wala jawab. Gemini key na ho to seedha batao ki brain
+    """Note-save wala jawab. Koi brain ON na ho to seedha batao ki brain
     ON nahi hai — kabhi ye mat dikhao ki main khud jawab de dunga.
     'Muse check karega' sirf note-save wali line me aata hai."""
-    if brain_mod.has_key():
+    if brain_mod.has_any_brain():
         return (
             f"📝 Ye mere knowledge base me nahi hai — note #{n} save kar diya hai, "
             "Muse check karke jawab dega."
         )
     return (
         f"📝 Ye mere knowledge base me nahi hai — note #{n} save kar diya hai.\n"
-        "⚠️ Mera Gemini brain abhi ON nahi hai (key set nahi hai), isliye main "
+        "⚠️ Mera brain abhi ON nahi hai (koi key set nahi hai), isliye main "
         "iska jawab khud nahi de paya. Note save hai — Muse check karke jawab dega."
     )
 
@@ -704,10 +1129,10 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Free text — jawab ka order:
     1. Agar /sikhao ke baad instructions ka wait hai to skill save karo.
     2. Skills me match dhoondho (Ram ki sikhayi hui).
-    3. Brain (Gemini, agar key hai) — skill + status ke saath.
+    3. Brain (multi-brain, agar koi key hai) — skill + status ke saath.
     4. Knowledge base.
-    5. Kuch na mile to note save karo. Key na ho to seedha batao ki
-       Gemini brain ON nahi hai — jawab dene ka vaada mat karo."""
+    5. Kuch na mile to note save karo. Koi brain ON na ho to seedha batao ki
+       brain ON nahi hai — jawab dene ka vaada mat karo."""
     if not _is_owner(update):
         return
     text = (update.message.text or "").strip()
@@ -726,7 +1151,7 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
     skills = skillkit.load_skills()
     sk = skillkit.match_skill(text, skills)
     if sk:
-        brain_answer = brain_mod.answer_with_gemini(text, skill=sk, kb_summary=KB_SUMMARY)
+        brain_answer = brain_mod.answer(text, skill=sk, kb_summary=KB_SUMMARY)
         if brain_answer:
             await update.message.reply_text(brain_answer, disable_web_page_preview=True)
             return
@@ -735,8 +1160,9 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
             disable_web_page_preview=True,
         )
         return
-    # 3. Brain (sirf tab jab GEMINI_API_KEY set hai; warna None).
-    brain_answer = brain_mod.answer_with_gemini(text, skill=None, kb_summary=KB_SUMMARY)
+    # 3. Brain (multi-brain: Gemini -> DeepSeek -> OpenAI -> Anthropic;
+    #    koi key na ho to None).
+    brain_answer = brain_mod.answer(text, skill=None, kb_summary=KB_SUMMARY)
     if brain_answer:
         await update.message.reply_text(brain_answer, disable_web_page_preview=True)
         return
@@ -777,6 +1203,12 @@ def register_handlers(application):
     application.add_handler(CommandHandler("time", time_cmd))
     application.add_handler(CommandHandler("kholo", kholo))
     application.add_handler(CommandHandler("madad", madad))
+    application.add_handler(CommandHandler("brain", brain_cmd))
+    application.add_handler(CommandHandler("photo", photo))
+    application.add_handler(CommandHandler("code", code_cmd))
+    application.add_handler(CommandHandler("video", video_cmd))
+    application.add_handler(CommandHandler("github", github_cmd))
+    application.add_handler(CommandHandler("render", render_cmd))
     application.add_handler(CallbackQueryHandler(on_button))
     application.add_handler(MessageHandler(filters.Document.ALL, on_document))
     application.add_handler(MessageHandler(filters.PHOTO, on_photo))

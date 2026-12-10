@@ -12,7 +12,15 @@ ALL_COMMANDS = [
     "/yaad", "/notes", "/remind", "/reminders", "/files",
     "/skills", "/skill", "/sikhao",
     "/mausam", "/wiki", "/calc", "/time", "/kholo",
+    "/brain", "/photo", "/code", "/video", "/github", "/render",
 ]
+
+BRAIN_KEYS = ["GEMINI_API_KEY", "DEEPSEEK_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"]
+
+
+def clear_brain_keys(monkeypatch):
+    for key in BRAIN_KEYS:
+        monkeypatch.delenv(key, raising=False)
 
 
 def test_madad_lists_all_commands():
@@ -23,7 +31,8 @@ def test_madad_lists_all_commands():
 def test_madad_states_honest_limits():
     assert "phone ki app" in bot.MADAD_TEXT
     assert "Claude Code" in bot.MADAD_TEXT
-    assert "video banana" in bot.MADAD_TEXT
+    assert "video RENDER karna" in bot.MADAD_TEXT
+    assert "web browse karna" in bot.MADAD_TEXT
 
 
 def test_help_mentions_madad():
@@ -38,23 +47,37 @@ def test_welcome_mentions_new_tools():
     assert "/calc" in bot.WELCOME_TEXT
     assert "/kholo" in bot.WELCOME_TEXT
     assert "/madad" in bot.WELCOME_TEXT
+    assert "/photo" in bot.WELCOME_TEXT
+    assert "/code" in bot.WELCOME_TEXT
+    assert "/video" in bot.WELCOME_TEXT
+    assert "/brain" in bot.WELCOME_TEXT
 
 
 # --- fallback message (key on/off) ---
 
 
 def test_note_fallback_brain_off(monkeypatch):
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    clear_brain_keys(monkeypatch)
     text = bot._note_fallback_text(3)
     assert "#3" in text
-    assert "Gemini brain" in text
+    assert "brain" in text
     assert "ON nahi hai" in text
     # Note-save line abhi bhi hai, par jawab ka vaada nahi.
     assert "Muse check karke" in text
 
 
 def test_note_fallback_brain_on(monkeypatch):
+    clear_brain_keys(monkeypatch)
     monkeypatch.setenv("GEMINI_API_KEY", "dummy-key")
+    text = bot._note_fallback_text(3)
+    assert "Muse check karke" in text
+    assert "ON nahi hai" not in text
+
+
+def test_note_fallback_other_brain_on(monkeypatch):
+    # Gemini off, DeepSeek on — fallback bhi "brain ON" wala hona chahiye.
+    clear_brain_keys(monkeypatch)
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "dummy-key")
     text = bot._note_fallback_text(3)
     assert "Muse check karke" in text
     assert "ON nahi hai" not in text
@@ -101,6 +124,7 @@ def test_handlers_registered():
         "yaad", "notes", "remind", "reminders", "files",
         "skills", "skill", "sikhao",
         "mausam", "wiki", "calc", "time", "kholo",
+        "brain", "photo", "code", "video", "github", "render",
     ]:
         assert cmd in commands, cmd
     assert n_message >= 4  # document, photo, text, unknown command

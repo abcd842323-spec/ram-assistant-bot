@@ -288,6 +288,41 @@ def calc_text(expr):
     return f"🧮 {expr} = {_format_number(result)}"
 
 
+# --- /photo: Pollinations free image API (koi key nahi) ---
+
+POLLINATIONS_MAX_BYTES = 8 * 1024 * 1024  # 8 MB se badi image mat lo
+
+
+def fetch_pollinations_image(prompt, timeout=45):
+    """Pollinations se image bytes lo — (bytes, content_type) ya None.
+
+    Prompt khali ho to ValueError. Network/HTTP error par exception.
+    Image nahi mili (galat content-type) to None.
+    Pollinations free hai, koi key nahi chahiye — par kabhi kabhi
+    slow ya down ho sakta hai, isliye timeout lamba hai."""
+    prompt = (prompt or "").strip()
+    if not prompt:
+        raise ValueError("khali prompt")
+    if len(prompt) > 300:
+        prompt = prompt[:300]
+    url = (
+        "https://image.pollinations.ai/prompt/"
+        + urllib.parse.quote(prompt)
+        + "?width=1024&height=1024&nologo=true"
+    )
+    req = urllib.request.Request(url, headers=_USER_AGENT)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        content_type = (resp.headers.get("Content-Type") or "").split(";")[0].strip()
+        if not content_type.startswith("image/"):
+            return None
+        data = resp.read(POLLINATIONS_MAX_BYTES + 1)
+        if len(data) > POLLINATIONS_MAX_BYTES:
+            return None
+        if not data:
+            return None
+        return data, content_type
+
+
 # --- IST time/date ---
 
 
