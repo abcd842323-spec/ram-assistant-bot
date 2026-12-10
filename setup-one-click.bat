@@ -14,7 +14,14 @@ cd /d "%~dp0"
 echo.
 echo  ============================================
 echo   Ram Assistant - One-Click Setup
+echo   (PC CONTROL ke liye SIRF YE FILE chalao -
+echo    install-ram-bot.bat MAT chalao, wo local
+echo    bot test ke liye hai aur live bot se ladega)
 echo  ============================================
+echo.
+echo  Tumhe kuch edit nahi karna. Token bhi isi
+echo  kaali window me paste karna hai - Notepad
+echo  nahi khulega, koi file haath se nahi bharni.
 echo.
 
 REM ---------- Python check ----------

@@ -9,8 +9,23 @@ REM ============================================================
 setlocal
 cd /d "%~dp0"
 
+echo ============================================================
+echo  RUKO! Ye file sirf LOCAL BOT TEST ke liye hai.
+echo.
+echo  Tumhara live bot (@ApnaTimeAayega740_bot) Render par
+echo  ALREADY chal raha hai. Use dobara yahan chalane se
+echo  live bot kharab ho jayega (dono ek hi token se ladenge).
+echo.
+echo  PC CONTROL chahiye to: ye window BAND karo aur
+echo  setup-one-click.bat par double-click karo. Wahi ek
+echo  file sab kuch install karke bridge chala degi.
+echo ============================================================
+echo.
+choice /C YN /M "Phir bhi local bot test karna hai (alag TEST bot ka token chahiye, live wala nahi)? Y/N"
+if %errorlevel%==2 exit /b 0
+echo.
 echo ============================================
-echo  Ram Assistant Bot - Setup
+echo  Ram Assistant Bot - Setup (LOCAL TEST ONLY)
 echo ============================================
 
 REM --- Python dhoondho (py launcher pehle, phir python) ---
