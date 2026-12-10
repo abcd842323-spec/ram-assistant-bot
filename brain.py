@@ -13,14 +13,29 @@ FREE brains (koi card nahi, free key ya bina key ke):
 SKIPPED: Hugging Face Inference API — Oct/Nov 2026 se free accounts ko
   koi inference credit nahi milta (calls HTTP 402 fail hote hain);
   isliye HF ko brain ke roop me wire NAHI kiya (README.md dekho).
+OPTIONAL self-hosted proxy (sirf tab jab env set ho):
+  LiteLLM proxy (LITELLM_BASE_URL, jaise http://localhost:4000) —
+  OpenAI-compatible /chat/completions endpoint. Apne server par
+  LiteLLM chalakar uske peeche koi bhi model (free Gemini/Groq keys
+  ya paid keys) laga sakte ho; FreeLLMAPI ka local OpenAI-compatible
+  endpoint bhi yahin point kar sakta hai (uski URL ke liye
+  freellmapi-router skill dekho). Model LITELLM_MODEL env se aata hai
+  (proxy ki config.yaml se match karna chahiye). Ye koi "free Claude"
+  nahi banata — ChatGPT/Claude ka koi free API tier nahi hai; proxy
+  ke peeche jo key/model lagayoge, usi ka bill/limit lagega.
+NOT WIRED (server-side possible hi nahi):
+  Puter — browser JS se chalta hai (400+ models, free account), isliye
+  is bot ke server code se call nahi ho sakta; use karne ke liye
+  puter-free-models skill dekho (browser me use karo).
 Optional PAID brains (sirf tab jab env key set ho):
   DeepSeek  (DEEPSEEK_API_KEY,  model deepseek-chat)
   OpenAI    (OPENAI_API_KEY,    model gpt-4o-mini)
   Anthropic (ANTHROPIC_API_KEY, model claude-3-5-haiku-20241022)
 
-Order: Gemini -> Groq -> OpenRouter -> Pollinations -> DeepSeek ->
-OpenAI -> Anthropic. Pehla working brain jeetta hai. Keyed brains
-ke liye key chahiye; Pollinations bina key ke last-resort fallback hai.
+Order: Gemini -> Groq -> OpenRouter -> LiteLLM (sirf set ho to) ->
+Pollinations -> DeepSeek -> OpenAI -> Anthropic. Pehla working brain
+jeetta hai. Keyed brains ke liye key chahiye; Pollinations bina key
+ke last-resort fallback hai.
 Paid keys Ram ko khud kharidne hain — ye bot kabhi khud account/key
 nahi banata.
 
@@ -90,7 +105,8 @@ def build_prompt(user_text, skill=None, kb_summary=""):
     parts.append("Ram ka sawal: " + user_text)
     parts.append(
         "Galat fact mat banao. Agar pata na ho to seedha keh do "
-        "'mujhe ye nahi pata, Muse ko note kar diya'."
+        "'mujhe ye nahi pata' — kisi aur ko note karne ya jawab dene "
+        "ka vaada mat karo."
     )
     return "\n\n".join(parts)
 
@@ -107,7 +123,8 @@ def build_chat_messages(user_text, skill=None, kb_summary=""):
         "Truelancer/Fiverr/Upwork, TeePublic/Redbubble/Payhip, "
         "AI Force League (Salesforce). "
         "Galat fact mat banao. Agar pata na ho to seedha keh do "
-        "'mujhe ye nahi pata, Muse ko note kar diya'."
+        "'mujhe ye nahi pata' — kisi aur ko note karne ya jawab dene "
+        "ka vaada mat karo."
     )
     user_parts = []
     if kb_summary:
@@ -156,6 +173,24 @@ def has_openrouter_key():
     return bool(os.environ.get("OPENROUTER_API_KEY", "").strip())
 
 
+# --- Optional self-hosted proxy: LiteLLM ---
+# LiteLLM proxy (litellm, OpenAI-compatible): apne server par chalao,
+# base URL env se aati hai. Key optional hai (proxy bina auth ke bhi
+# chal sakta hai — local use ke liye). Model proxy ki config se match
+# karna chahiye; default Gemini free route hai (Ram ke paas Gemini key
+# pehle se hai).
+LITELLM_CHAT_PATH = "/chat/completions"
+
+
+def has_litellm():
+    """LiteLLM proxy base URL set hai ya nahi."""
+    return bool(os.environ.get("LITELLM_BASE_URL", "").strip())
+
+
+def litellm_url():
+    return os.environ.get("LITELLM_BASE_URL", "").strip().rstrip("/") + LITELLM_CHAT_PATH
+
+
 def has_pollinations():
     """Pollinations text ko koi key nahi chahiye — hamesha available
     (free, rate-limited: 1 req/45 sec per IP, max 100/day)."""
@@ -184,6 +219,8 @@ def active_brains():
         out.append(("Groq", _model("GROQ_MODEL", "openai/gpt-oss-120b")))
     if has_openrouter_key():
         out.append(("OpenRouter", _model("OPENROUTER_MODEL", "openrouter/free")))
+    if has_litellm():
+        out.append(("LiteLLM", _model("LITELLM_MODEL", "gemini/gemini-2.0-flash")))
     if has_deepseek_key():
         out.append(("DeepSeek", _model("DEEPSEEK_MODEL", "deepseek-chat")))
     if has_openai_key():
@@ -204,6 +241,9 @@ def brain_status_list():
          "Groq" in keyed, "FREE key, no card — 30/min, 1,000/day"),
         ("OpenRouter", _model("OPENROUTER_MODEL", "openrouter/free"),
          "OpenRouter" in keyed, "FREE key, no card — 20/min, 50/day"),
+        ("LiteLLM", _model("LITELLM_MODEL", "gemini/gemini-2.0-flash"),
+         "LiteLLM" in keyed,
+         "OPTIONAL self-hosted proxy — set LITELLM_BASE_URL; free/paid proxy ke peeche wale model par depend karta hai"),
         ("Pollinations", "openai-fast",
          True, "FREE, no key — 1 req/45 sec, 100/day, best-effort"),
         ("DeepSeek", _model("DEEPSEEK_MODEL", "deepseek-chat"),
@@ -380,6 +420,22 @@ def answer_with_openrouter(user_text, skill=None, kb_summary=""):
     )
 
 
+def answer_with_litellm(user_text, skill=None, kb_summary=""):
+    """LiteLLM self-hosted proxy — base URL na ho to None. Key optional
+    hai (proxy bina auth ke bhi chal sakta hai)."""
+    if not has_litellm():
+        return None
+    system, user = build_chat_messages(user_text, skill, kb_summary)
+    key = os.environ.get("LITELLM_API_KEY", "").strip()
+    return _call_chat_api(
+        litellm_url(),
+        key,
+        _model("LITELLM_MODEL", "gemini/gemini-2.0-flash"),
+        system,
+        user,
+    )
+
+
 def answer_with_pollinations(user_text, skill=None, kb_summary=""):
     """Pollinations text — bina key ke, last-resort fallback."""
     system, user = build_chat_messages(user_text, skill, kb_summary)
@@ -426,7 +482,8 @@ def answer_with_anthropic(user_text, skill=None, kb_summary=""):
 
 def _try_keyed_brains(system, user):
     """Keyed brains, order me — pehla working jawab jeetta hai.
-    Order: Gemini -> Groq -> OpenRouter -> DeepSeek -> OpenAI -> Anthropic."""
+    Order: Gemini -> Groq -> OpenRouter -> LiteLLM (sirf set ho to) ->
+    DeepSeek -> OpenAI -> Anthropic."""
     text = _call_gemini_raw(system + "\n\n" + user)
     if text:
         return text
@@ -451,6 +508,16 @@ def _try_keyed_brains(system, user):
                 "HTTP-Referer": "https://ram-assistant-bot.onrender.com/",
                 "X-Title": "Ram Assistant Bot",
             },
+        )
+        if text:
+            return text
+    if has_litellm():
+        text = _call_chat_api(
+            litellm_url(),
+            os.environ.get("LITELLM_API_KEY", "").strip(),
+            _model("LITELLM_MODEL", "gemini/gemini-2.0-flash"),
+            system,
+            user,
         )
         if text:
             return text
@@ -487,10 +554,11 @@ def _try_keyed_brains(system, user):
 
 
 def answer(user_text, skill=None, kb_summary=""):
-    """Multi-brain: Gemini -> Groq -> OpenRouter -> Pollinations ->
-    DeepSeek -> OpenAI -> Anthropic. Pehla working brain jeetta hai;
-    sab fail hon to None. (Hugging Face ko brain ke roop me wire NAHI
-    kiya — uska free inference credit Oct/Nov 2026 se band hai.)"""
+    """Multi-brain: Gemini -> Groq -> OpenRouter -> LiteLLM (sirf set ho
+    to) -> Pollinations -> DeepSeek -> OpenAI -> Anthropic. Pehla working
+    brain jeetta hai; sab fail hon to None. (Hugging Face ko brain ke
+    roop me wire NAHI kiya — uska free inference credit Oct/Nov 2026
+    se band hai. Puter browser-only hai, server se wire nahi ho sakta.)"""
     system, user = build_chat_messages(user_text, skill, kb_summary)
     text = _try_keyed_brains(system, user)
     if text:

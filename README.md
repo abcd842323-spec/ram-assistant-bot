@@ -5,6 +5,25 @@ Ram Mahadev ka personal assistant bot. Sirf Ram ko jawab deta hai
 Mobile aur computer — dono se Telegram par chalta hai. Ab mobile
 browser se bhi chat kar sakte ho — `/chat` page (PIN-protected) dekho.
 
+## Naya kya hai (10 Dec 2026 — v4.7: "all-skills" release, v4.6 fix + baaki saari skills)
+
+- **🧭 v4.6 fix included** — free-text intent routing (mausam/time/wiki/calc seedha built-in tools se), honest fallback (koi "Muse check karke" vaada nahi), link + brain fail par seedha message, brain prompt se deflection hataya, KB refresh. (Details v4.6 section me neeche.)
+- **🎁 11 nayi skills** — 10 Dec ke verified reel batch ke baaki saare (45 + 11 = 56 total). Hinglish me, har ek me free-vs-paid sachchai ke saath:
+  - **Claude Code plugins:** `ponytail` (chhota code, kam tokens), `graphify` (codebase → knowledge graph, grep ke bajaye query), `agent-skills` (25 skills, senior-engineer workflow: spec → plan → build → test → review → ship). Install order: Agent Skills, Ponytail, Graphify, phir OmniRoute last (OmniRoute pehle se sikhaya hua hai).
+  - **Mobile / video:** `xtool` (Mac ke bina Linux/WSL se iPhone app build + install — free Apple ID 7 din me expire, App Store $99/year, spare Apple ID use karo), `claude-video-sfx` (Earshot 922 sounds + SFXWright shot→sound sync + Openverse API, source=freesound + license=cc0 filter), `muse-video-editing-setup` (FFmpeg/Node/Remotion/Three.js/Whisper/Kokoro stack, reference-video analysis, skill-file method, 10-second test clip discipline).
+  - **Claude skills:** `install-any-github-skill` (clone → ZIP → Claude me upload; pehle SKILL.md padho + SkillSpector scan; plugin upload paid plan, plain Skills upload kisi bhi plan par).
+  - **🔒 Security testing (guarded):** `claude-red-security-testing` (Claude Red, 78 skills), `ai-bug-bounty-workflow` (concept only), `devtools-security-testing` (Network tab / Copy as cURL — apni sites ki debugging), `airgorah-wifi-auditing` (apne WiFi ki jaanch — Linux-only). **HARD RULE har ek me likha hai: SIRF Ram ki apni systems ya written authorisation wale test par; kisi aur ki site/network par kabhi nahi — bina permission ke testing ILLEGAL hai. Aisi request par bot mana karta hai.**
+  - **Nahi sikhaya:** #89 FTP wget trick (CTF-only, koi skill value nahi), koi SCAM item nahi.
+- **🧠 Multi-brain wiring — LiteLLM proxy (optional, self-hosted):** `brain.py` me naya optional brain — `LITELLM_BASE_URL` set ho (jaise apne server par `http://localhost:4000`) to bot us proxy ko OpenAI-compatible endpoint ki tarah try karta hai (order: Gemini → Groq → OpenRouter → LiteLLM → Pollinations → DeepSeek → OpenAI → Anthropic). FreeLLMAPI ka local endpoint bhi yahin point kar sakta hai. **Sachchai: ChatGPT aur Claude ka KOI free API tier nahi hai** — proxy ke peeche jo model/key lagayoge, usi ka bill/limit lagega; ye "free Claude" nahi banata. **Puter server se wire nahi ho sakta** (browser JS only hai) — use karne ke liye `puter-free-models` skill dekho. Hugging Face Inference abhi bhi wire nahi hai (free credit band hai, HTTP 402).
+
+## Naya kya hai (10 Dec 2026 — v4.6: "faltu kam" fix, Ram ki shikayat 13:35 IST)
+
+- **🧭 Free-text intent routing** — `on_text` ab brain se PEHLE built-in tools check karta hai: "aaj mausam kaisa hai" → live mausam, "kitne baje hain" → IST time, "wiki Taj Mahal" → Wikipedia summary, "12*8" → hisaab, "youtube kholo" → link. Patterns conservative hain — unsure ho to brain/KB flow jaise chalta tha waise chalta hai (date jaisi "12-8" calc nahi banti, "mausam par kavita likho" weather nahi banta).
+- **📝 Honest fallback** — note-save jawab me ab kabhi ye vaada nahi: "Muse check karke jawab dega" hata diya (Muse ye notes nahi padhta). Ab seedha batata hai: note save hai, brain jawab nahi de paya (quota/network ho sakta hai), dobara try karo ya Muse se main chat me pooch lo.
+- **🔗 Link + brain fail** — page padh liya par brain jawab na de paye to seedha "Page padh liya, par brain se jawab nahi mil paya" — KB/note fallback me nahi girta.
+- **🧠 Brain prompt deflection hataya** — `brain.py` ke dono prompts se "'mujhe ye nahi pata, Muse ko note kar diya'" hata diya; model ab seedha "mujhe ye nahi pata" kehta hai, kisi aur ko note karne ka vaada kiye bina.
+- **📊 KB refresh (10 Dec shaam)** — AI Force League trail 100% COMPLETE (+6,100 points, all 15 steps), pehla session Sat 12 Dec 11:00 IST; TeePublic support ne 10 Dec 14:13 IST ko browser console screenshot manga, evidence reply bhej diya gaya; Stickman What If Video 9 LIVE 10 Dec 07:30 IST; mxo blog posts Percentage, Age, EMI Calculator; bot 45 skills + PWA live.
+
 ## Naya kya hai (10 Dec 2026 — v4.5: 4 nayi skills, reels #70, #71, #74, #75 se)
 
 - **🎁 4 nayi skills** — 10 Dec ke verified reel batch (#70, #71, #74, #75) se sikhayi gayi (41 + 4 = 45 total). Hinglish me, har ek me free-vs-paid sachchai ke saath:
@@ -127,11 +146,11 @@ browser se bhi chat kar sakte ho — `/chat` page (PIN-protected) dekho.
     Blogger, Truelancer, GitHub, Render, ChatGPT, Claude); `/kholo <naam>`
     se ek link seedha
   - `🆘 /madad` — poori list, har kaam ek line me
-- **⚠️ Gemini brain band hone par seedha batata hai** — key set nahi hai
-  to bot ab ye nahi kehta ki "Muse check karke jawab dega" jaise woh
-  khud jawab dega. Ab saaf likhta hai: "Mera Gemini brain abhi ON nahi
-  hai (key set nahi hai), isliye main iska jawab khud nahi de paya" —
-  aur sawal note karke save kar leta hai.
+- **⚠️ Brain jawab na de paye to seedha batata hai** — brain fail ho
+  (quota/network) ya key set na ho, to bot kabhi ye vaada nahi karta ki
+  "Muse check karke jawab dega" — Muse ye notes nahi padhta. Note save
+  karke seedha batata hai: brain se jawab nahi mil paya, dobara try karo
+  ya Muse se main chat me pooch lo.
 - **🎓 Skills — bot seekhta hai!** Ram `/sikhao` se koi bhi skill sikha
   sakta hai, aur bot turant use karne lagta hai — restart nahi chahiye.
   Skills `skills/` folder me `SKILL.md` files hain.
@@ -149,8 +168,17 @@ browser se bhi chat kar sakte ho — `/chat` page (PIN-protected) dekho.
 
 **Ye bot kya karta hai:**
 - 🧠 **Multi-brain chat** — Gemini (free) + Groq / OpenRouter (free,
-  no card) + Pollinations text (free, no key) + DeepSeek / OpenAI /
+  no card) + **LiteLLM proxy (optional, self-hosted — `LITELLM_BASE_URL`
+  set ho to)** + Pollinations text (free, no key) + DeepSeek / OpenAI /
   Anthropic (paid, optional). `/brain` se status dekho.
+  **ChatGPT/Claude ka koi free API tier nahi hai** — LiteLLM proxy
+  "free Claude" nahi banata; Puter browser-only hai, server se wire
+  nahi ho sakta (skill dekho).
+- 🔒 **Security-testing skills sirf guarded hain** — Claude Red,
+  bug-bounty workflow, DevTools testing, Airgorah: **sirf Ram ki apni
+  systems ya written authorisation wale test par**; kisi aur ki
+  site/network par bot mana karta hai (bina permission ke testing
+  illegal hai).
 - 🔗 **Link intelligence** — link wala message ya `/link <url> [sawal]`
   (page padh kar jawab/summary)
 - 📄 **PDF banao** — `/pdf <topic>` (brain se, file bhejta hai)
@@ -287,6 +315,9 @@ skill dekho. Skill turant live hoti hai — restart nahi chahiye.
 | `GEMINI_API_KEY` | Brain (primary) | aistudio.google.com → Get API key | FREE |
 | `GROQ_API_KEY` | Brain 2 | console.groq.com → API Keys | FREE, no card (30/min, 1,000/day) |
 | `OPENROUTER_API_KEY` | Brain 3 | openrouter.ai/keys | FREE, no card (:free models, 20/min, 50/day) |
+| `LITELLM_BASE_URL` | LiteLLM proxy brain (optional, self-hosted) | Apna LiteLLM server (jaise http://localhost:4000) — `litellm-multi-brain-router` skill dekho | FREE/PAID proxy ke peeche wale model par depend karta hai — "free Claude" nahi banata |
+| `LITELLM_API_KEY` | LiteLLM proxy key (optional — proxy bina auth ke bhi chal sakta hai) | Apne LiteLLM proxy ki key | Proxy ki setting par depend karta hai |
+| `LITELLM_MODEL` | LiteLLM proxy ko kaun sa model bhejna hai | Proxy ki config.yaml se match karo (default: `gemini/gemini-2.0-flash`) | — |
 | `HF_TOKEN` | Experimental free video ki apni quota | huggingface.co/settings/tokens (free account) | FREE, no card (~5 min/day ZeroGPU) |
 | `DEEPSEEK_API_KEY` | Brain | platform.deepseek.com → API Keys | PAID (cheap) |
 | `OPENAI_API_KEY` | Brain | platform.openai.com/api-keys | PAID |

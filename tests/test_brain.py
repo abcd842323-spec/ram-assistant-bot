@@ -323,12 +323,14 @@ def test_answer_with_pollinations_no_key_needed(monkeypatch):
 def test_brain_status_list(monkeypatch):
     rows = brain_mod.brain_status_list()
     names = [r[0] for r in rows]
-    assert names == ["Gemini", "Groq", "OpenRouter", "Pollinations",
+    assert names == ["Gemini", "Groq", "OpenRouter", "LiteLLM", "Pollinations",
                      "DeepSeek", "OpenAI", "Anthropic"]
     poll = [r for r in rows if r[0] == "Pollinations"][0]
     assert poll[2] is True  # bina key ke bhi active
     groq = [r for r in rows if r[0] == "Groq"][0]
     assert groq[2] is False  # key nahi lagi
+    litellm = [r for r in rows if r[0] == "LiteLLM"][0]
+    assert litellm[2] is False  # base URL nahi lagi
     monkeypatch.setenv("GROQ_API_KEY", "gr")
     groq = [r for r in brain_mod.brain_status_list() if r[0] == "Groq"][0]
     assert groq[2] is True

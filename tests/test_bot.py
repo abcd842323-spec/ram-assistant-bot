@@ -65,15 +65,18 @@ def test_note_fallback_brain_off(monkeypatch):
     assert "#3" in text
     assert "brain" in text
     assert "ON nahi hai" in text
-    # Note-save line abhi bhi hai, par jawab ka vaada nahi.
-    assert "Muse check karke" in text
+    # v4.6: honest fallback — kabhi ye vaada nahi ki Muse check karke jawab dega.
+    assert "Muse check karke" not in text
+    assert "Muse se main chat" in text
 
 
 def test_note_fallback_brain_on(monkeypatch):
     clear_brain_keys(monkeypatch)
     monkeypatch.setenv("GEMINI_API_KEY", "dummy-key")
     text = bot._note_fallback_text(3)
-    assert "Muse check karke" in text
+    assert "Muse check karke" not in text
+    assert "Muse se main chat" in text
+    assert "dobara try karo" in text
     assert "ON nahi hai" not in text
 
 
@@ -82,7 +85,8 @@ def test_note_fallback_other_brain_on(monkeypatch):
     clear_brain_keys(monkeypatch)
     monkeypatch.setenv("DEEPSEEK_API_KEY", "dummy-key")
     text = bot._note_fallback_text(3)
-    assert "Muse check karke" in text
+    assert "Muse check karke" not in text
+    assert "Muse se main chat" in text
     assert "ON nahi hai" not in text
 
 
@@ -173,4 +177,4 @@ def test_render_app_health():
     data = resp.get_json()
     assert data["ok"] is True
     assert data["bot"] == "ram-assistant"
-    assert data["skills"] == 45  # 3 seed + 20 reel-batch skills + 1 claude-explore + 2 (puter, freellmapi) + 12 (reels #59-63) + 3 (reels #66-68) + 4 (reels #70, #71, #74, #75) (10 Dec 2026)
+    assert data["skills"] == 56  # 3 seed + 20 reel-batch skills + 1 claude-explore + 2 (puter, freellmapi) + 12 (reels #59-63) + 3 (reels #66-68) + 4 (reels #70, #71, #74, #75) + 11 (v4.7: reels #78, #79, #85, #90, #91 + security-testing #65, #76, #84, #87) (10 Dec 2026)

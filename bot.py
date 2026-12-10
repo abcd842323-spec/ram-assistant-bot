@@ -6,7 +6,8 @@ Ye bot Ram ka personal assistant hai — Good Morning Kids, Truelancer,
 Fiverr, Upwork, LittleMRhymes, KDP aur testing sites ke baare me sawalon
 ka jawab deta hai, notes/reminders save karta hai, aur bheji hui files
 save karke rakhta hai. Jo sawal iske knowledge base me nahi hai, use ye
-note ki tarah save kar leta hai taaki Muse baad me check kar sake.
+note ki tarah save kar leta hai (jawab ka vaada kiye bina — Ram Muse se
+main chat me pooch sakta hai).
 
 Kya NAHI karta: kisi aur ki website/app hack nahi karta, kisi ka data
 nahi nikalta, koi scraping nahi karta — sirf Ram ke apne kaam ke liye hai.
@@ -192,7 +193,8 @@ WELCOME_TEXT = (
     "❓ /help — saare commands\n\n"
     "Mujhse kuch bhi pooch sakte ho — pack, blog, Truelancer, Fiverr,\n"
     "Upwork, YouTube, ebook, PayPal, testing sites... Jo nahi pata\n"
-    "hoga, use note karke Muse ke liye save kar dunga.\n"
+    "hoga, use note karke save kar dunga — jawab ke liye Muse se\n"
+    "main chat me pooch lena.\n"
     "Koi kaam sikhana ho to /sikhao se sikha do — main seekh lunga."
 )
 
@@ -292,13 +294,13 @@ LINKS_TEXT = (
 )
 
 STATUS_TEXT = (
-    "📊 Status — 10 Dec 2026 (bot ke knowledge base se):\n\n"
-    "▶️ Stickman What If: Video 9 'Teleport — Only 1 Inch?' SCHEDULED Public 10 Dec 07:30 IST. Videos 1–8 live. 2 videos/day (07:30 + 19:30).\n"
+    "📊 Status — 10 Dec 2026 (shaam, bot ke knowledge base se):\n\n"
+    "▶️ Stickman What If: Video 9 'Teleport — Only 1 Inch?' LIVE 10 Dec 07:30 IST. Videos 1–8 live. 2 videos/day (07:30 + 19:30).\n"
     "🧠 Stickman Mindset: Video 2 'Stopped Seeking Approval?' LIVE 9 Dec 19:30 IST. Video 3 (Overthinking) Ram ki haan ka wait kar raha hai — Sat 12 Dec 19:30 target.\n"
-    "📝 mxo blog: free-online-tools-daily.blogspot.com — 3 posts live (Percentage, BMI, Age Calculator). Roz ek naya post 08:21 IST.\n"
+    "📝 mxo blog: free-online-tools-daily.blogspot.com — 3 posts live (Percentage, Age, EMI Calculator). Roz ek naya post 08:21 IST.\n"
     "🧮 PPF Calculator: LIVE 9 Dec — ₹1,50,000/yr × 15 yrs @7.1% = ₹40,68,209. Blog post bhi live hai.\n"
-    "🎨 TeePublic: ticket MW62PL-E2442 — support ne 9 Dec ko generic steps diye. 10 Dec subah PC Chrome par retry: Publish button 5 designs par phir bhi dead — site-side fault hai. Support ko evidence wala reply baki hai (Ram ki haan chahiye).\n"
-    "🏆 AI Force League: register ho gaya 9 Dec. Pehla session 12 Dec 11:00 IST. 3 Trailhead prerequisites baki hain.\n"
+    "🎨 TeePublic: ticket MW62PL-E2442 — support ne 10 Dec 14:13 IST ko reply kiya, browser console screenshot manga hai; evidence wala reply bhej diya gaya hai. 10 Dec subah PC Chrome par retry: Publish button 5 designs par phir bhi dead — site-side fault hai.\n"
+    "🏆 AI Force League: trail 100% COMPLETE 10 Dec (+6,100 points, all 15 steps). Pehla session Sat 12 Dec 11:00 IST.\n"
     "💼 Truelancer: mxo account — 10 proposals, 0 used, renewal 5 Jan 2027. Main account — 0 proposals, renewal 23 Dec 2026. Salon #667203 ka koi reply nahi.\n"
     "🏨 Hotels: 4 hotels ko 7 Dec ko WhatsApp pitch bheja — abhi tak koi reply nahi. Sirf Paradise ne 'ji sir' kaha tha, jawab de diya.\n"
     "💻 Fiverr: gig DRAFT — ID verification baki (tumhara step). Upwork: 0 Connects, IDV baki.\n"
@@ -308,13 +310,14 @@ STATUS_TEXT = (
 
 # Brain (Gemini) ko bhejne ke liye chhota sa summary — facts, koi secret nahi.
 KB_SUMMARY = (
-    "10 Dec 2026: Stickman What If Video 9 (Teleport 1 Inch) scheduled Public 10 Dec 07:30 IST, Videos 1-8 live. "
+    "10 Dec 2026 (shaam): Stickman What If Video 9 (Teleport 1 Inch) LIVE 10 Dec 07:30 IST, Videos 1-8 live. "
     "Stickman Mindset Video 2 live 9 Dec 19:30; Video 3 approval pending. "
-    "mxo blog free-online-tools-daily.blogspot.com: 3 posts (Percentage, BMI, Age Calculator). "
-    "PPF Calculator live 9 Dec. TeePublic ticket MW62PL-E2442: Publish button dead on all 5 designs (site-side fault), support reply pending Ram's approval. "
-    "AI Force League registered 9 Dec, first session 12 Dec 11:00 IST. "
+    "mxo blog free-online-tools-daily.blogspot.com: 3 posts (Percentage, Age, EMI Calculator). "
+    "PPF Calculator live 9 Dec. TeePublic ticket MW62PL-E2442: support ne 10 Dec 14:13 IST ko browser console screenshot manga hai; evidence reply bhej diya gaya hai. Publish button 5 designs par dead (site-side fault). "
+    "AI Force League trail 100% COMPLETE 10 Dec (+6,100 points, all 15 steps); first session Sat 12 Dec 11:00 IST. "
     "Truelancer mxo: 10 proposals, renewal 5 Jan 2027; main: 0 proposals, renewal 23 Dec 2026. "
-    "4 hotels silent since 7 Dec pitches. Fiverr gig draft (IDV pending). KDP author fix Ram-only."
+    "4 hotels silent since 7 Dec pitches. Fiverr gig draft (IDV pending). KDP author fix Ram-only. "
+    "Ram Assistant bot: 56 skills, PWA live (ram-assistant-bot.onrender.com/app/)."
 )
 
 # --- Knowledge base: keyword -> jawab (Hinglish, chhota) ---
@@ -329,7 +332,7 @@ KNOWLEDGE_BASE = [
     (["blog", "post", "blogger"],
      "📝 Blog (abcd): " + BLOG_HOME + " — 68 posts.\n"
      "🌍 Naya mxo blog: https://free-online-tools-daily.blogspot.com/ — "
-     "3 posts live (Percentage, BMI, Age Calculator), roz ek naya post 08:21 IST."),
+     "3 posts live (Percentage, Age, EMI Calculator), roz ek naya post 08:21 IST."),
     (["truelancer", "bid", "proposal"],
      "💼 Truelancer: " + TRUELANCER + "\n"
      "Main account: ₹700/hr, 0 free proposals (renewal 23 Dec 2026). "
@@ -343,7 +346,7 @@ KNOWLEDGE_BASE = [
      "💻 Upwork: " + UPWORK + "\n"
      "$8/hr. Tax complete hai, lekin 0 Connects aur ID verification baki hai. Connects bina apply nahi kar sakte."),
     (["stickman", "what if", "teleport", "mindset"],
-     "▶️ Stickman What If: Video 9 'Teleport — Only 1 Inch?' SCHEDULED Public 10 Dec 07:30 IST. Videos 1–8 live. 2 videos/day.\n"
+     "▶️ Stickman What If: Video 9 'Teleport — Only 1 Inch?' LIVE 10 Dec 07:30 IST. Videos 1–8 live. 2 videos/day.\n"
      "🧠 Stickman Mindset: Video 2 'Stopped Seeking Approval?' LIVE 9 Dec 19:30 IST. Video 3 (Overthinking) Ram ki haan ka wait kar raha hai.\n"
      "Pin BLOCKED hai dono channels par — ID verification fail (reapply 7 Jan 2027, appeal 6 Feb 2027 tak)."),
     (["littlemrhymes", "little", "mrhymes", "baby dino", "machli", "lakdi", "varnamala", "wash your hands", "haath dhoye"],
@@ -365,14 +368,14 @@ KNOWLEDGE_BASE = [
      "• TesterWork — waitlist par ho."),
     (["teepublic", "teepub"],
      "🎨 TeePublic: https://www.teepublic.com/user/goodmorningkids — 17 designs live, $0 sale.\n"
-     "Ticket MW62PL-E2442: support ne 9 Dec ko generic steps diye. 10 Dec subah PC Chrome par retry — Publish button 5 designs par phir bhi dead, koi error nahi. Site-side fault hai.\n"
-     "Support ko evidence wala reply baki hai — Ram ki haan chahiye. Drafts: Panda 102966834, More Naps 102975678, Cheers to 2027 103286716, Happy December 103286993, Feed Me 103287319."),
+     "Ticket MW62PL-E2442: support ne 10 Dec 14:13 IST ko reply kiya — browser console screenshot manga hai; evidence wala reply bhej diya gaya hai.\n"
+     "10 Dec subah PC Chrome par retry — Publish button 5 designs par phir bhi dead, koi error nahi. Site-side fault hai.\n"
+     "Drafts: Panda 102966834, More Naps 102975678, Cheers to 2027 103286716, Happy December 103286993, Feed Me 103287319."),
     (["redbubble", "pod", "design"],
      "🎨 Redbubble: " + REDBUBBLE + "\n"
      "5 designs, 0 sales, $0. Store setup + PayPal verify baki hai (tumhara step)."),
     (["league", "salesforce", "ai force", "aiforce"],
-     "🏆 AI Force League (Salesforce): register ho gaya 9 Dec — FREE. Pehla session 12 Dec 11:00 IST (AIforce & Headless Experience Layer).\n"
-     "3 prerequisites baki hain 12 Dec se pehle: Introduction to AIforce, Salesforce Headless Toolkit, Unified Agentic App Development Lifecycle.\n"
+     "🏆 AI Force League (Salesforce): trail 100% COMPLETE 10 Dec — +6,100 points, all 15 steps done. Pehla session Sat 12 Dec 11:00 IST (AIforce & Headless Experience Layer).\n"
      "Trailhead: https://www.salesforce.com/trailblazer/c64koo0e2srkzaftst"),
     (["ppf", "calculator"],
      "🧮 PPF Calculator: LIVE 9 Dec — https://abcd842323-spec.github.io/ppf-calculator/\n"
@@ -1421,19 +1424,141 @@ async def on_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(f"❌ Photo save nahi ho payi: {e}")
 
 
+# --- v4.6: free-text intent routing ---
+# Ram ki shikayat (10 Dec): "bot bas faltu kam kar raha hai" — free text
+# jaise "aaj mausam kaisa hai" / "12*8" seedha brain ko ja raha tha, jabki
+# bot ke paas inke liye built-in tools (tools.py) pehle se hain. Ab on_text
+# brain se PEHLE ye intent check karta hai. Sab patterns conservative hain:
+# unsure ho to None wapas karo aur brain/KB flow jaise chalta tha waise chale.
+
+_TIME_RE = re.compile(
+    r"\b(kitne baje|time kya|kya time hai|samay kya|aaj ki date|aaj ka time|"
+    r"date kya|time batao|kitna time hua|abhi kitne baje|time kya hua)\b",
+    re.I,
+)
+_WEATHER_CITY_BEFORE_RE = re.compile(r"^(.+?)\s+ka\s+(?:mausam|weather)\b", re.I)
+_WEATHER_CITY_IN_RE = re.compile(
+    r"^(?:mausam|weather)\b.*?\b(?:in|me|mein)\s+([A-Za-z][A-Za-z ]+?)\s*$", re.I
+)
+_WEATHER_ASK_RE = re.compile(
+    r"\b(mausam|weather)\s+(kaisa|kya)\b|\b(aaj|kal)\s+(ka\s+)?(mausam|weather)\b",
+    re.I,
+)
+_WIKI_LEAD_RE = re.compile(r"^(?:wiki|wikipedia)\s+(.+)$", re.I)
+_WIKI_ABOUT_RE = re.compile(
+    r"^(.+?)\s+(?:ke baare me|ke bare me|about)\s+(?:wiki|wikipedia)$", re.I
+)
+_WIKI_TAIL_RE = re.compile(r"^(.+?)\s+(?:wiki|wikipedia)$", re.I)
+_KHOLO_LEAD_RE = re.compile(r"^(?:kholo|khol|open)\s+(.+)$", re.I)
+_KHOLO_TAIL_RE = re.compile(r"^(.+?)\s+(?:kholo|khol|open)$", re.I)
+_CITY_FILLERS = {
+    "aaj", "kal", "wahan", "yahan", "batao", "bata", "kaisa", "kya",
+    "hai", "hoga", "hogi", "ka", "ki", "ke",
+}
+_CALC_CHARS_RE = re.compile(r"^[0-9+\-*/%().,\s]+$")
+_CALC_DATE_RE = re.compile(r"\d{1,2}\s*[-/]\s*\d{1,2}\s*[-/]\s*\d{2,4}")
+
+
+def _clean_city(raw):
+    """City naam se filler words hatao ('aaj delhi' -> 'delhi')."""
+    words = [
+        w for w in re.split(r"\s+", (raw or "").strip())
+        if w.lower() not in _CITY_FILLERS
+    ]
+    return " ".join(words).strip(" .,?!") or None
+
+
+def _extract_weather_city(text):
+    """'delhi ka mausam' / 'mausam kaisa hai delhi me' se city nikalo,
+    warna None (default city use hogi)."""
+    m = _WEATHER_CITY_BEFORE_RE.match(text)
+    if m:
+        city = _clean_city(m.group(1))
+        if city:
+            return city
+    m = _WEATHER_CITY_IN_RE.match(text)
+    if m:
+        city = _clean_city(m.group(1))
+        if city:
+            return city
+    return None
+
+
+def _route_builtin_intent(text):
+    """Free text ko built-in tool se jawab do, ya None (unsure ho to
+    brain/KB flow par chhod do). Kabhi exception nahi deta."""
+    try:
+        low = (text or "").lower()
+        # 1. Time / date — "kitne baje hain", "aaj ki date".
+        if _TIME_RE.search(low):
+            return tools.ist_time_text()
+        # 2. Mausam — sirf saaf sawal par ("delhi ka mausam", "aaj mausam
+        # kaisa hai"). "mausam par kavita likho" jaise text yahan nahi aate.
+        if (
+            _WEATHER_CITY_BEFORE_RE.match(text)
+            or _WEATHER_CITY_IN_RE.match(text)
+            or _WEATHER_ASK_RE.search(low)
+            or low.strip() in ("mausam", "weather")
+        ):
+            return tools.weather_text(_extract_weather_city(text) or "Sonbhadra")
+        # 3. Wiki — "wiki taj mahal", "taj mahal wiki", "taj mahal ke baare me wiki".
+        m = (
+            _WIKI_LEAD_RE.match(text)
+            or _WIKI_ABOUT_RE.match(text)
+            or _WIKI_TAIL_RE.match(text)
+        )
+        if m:
+            topic = m.group(1).strip(" .?!")
+            if topic:
+                return tools.wiki_text(topic)
+        # 4. Kholo — "youtube kholo", "kholo gmail" (sirf known link ho to).
+        m = _KHOLO_LEAD_RE.match(text) or _KHOLO_TAIL_RE.match(text)
+        if m:
+            found = tools.find_kholo_link(m.group(1).strip())
+            if found:
+                link_name, url = found
+                return (
+                    f"🔗 {link_name}:\n{url}\n\n"
+                    "👆 Link par tap karo — tumhare browser me khul jayega.\n\n"
+                    + tools.KHOLO_NOTE
+                )
+        # 5. Calc — sirf saaf math expression ("12*8", "150*12", "100 + 50").
+        # Date jaisi cheez ("10-12-2026", "12-8") yahan nahi aati.
+        expr = (text or "").strip().rstrip("=?").strip()
+        if (
+            _CALC_CHARS_RE.match(expr)
+            and re.search(r"\d", expr)
+            and not _CALC_DATE_RE.search(expr)
+            and (
+                any(op in expr for op in ("*", "+", "%", "(", ")"))
+                or re.search(r"\s[-/]\s", expr)
+            )
+        ):
+            try:
+                tools.calc_value(expr)
+                return tools.calc_text(expr)
+            except Exception:
+                return None
+    except Exception:
+        return None
+    return None
+
+
 def _note_fallback_text(n):
-    """Note-save wala jawab. Koi brain ON na ho to seedha batao ki brain
-    ON nahi hai — kabhi ye mat dikhao ki main khud jawab de dunga.
-    'Muse check karega' sirf note-save wali line me aata hai."""
+    """Note-save wala jawab — HONEST (v4.6): kabhi ye vaada mat karo ki
+    Muse check karke jawab dega. Muse ye notes nahi padhta. Note save hai,
+    aur Ram ko seedha bataya jata hai ki brain jawab nahi de paya aur wo
+    Muse se main chat me pooch sakta hai."""
     if brain_mod.has_any_brain():
         return (
-            f"📝 Ye mere knowledge base me nahi hai — note #{n} save kar diya hai, "
-            "Muse check karke jawab dega."
+            f"📝 Ye mere knowledge base me nahi hai — note #{n} save kar diya hai.\n"
+            "Brain se jawab nahi mil paya (quota ya network problem ho sakta hai). "
+            "Thodi der baad dobara try karo, ya seedha Muse se main chat me pooch lo."
         )
     return (
         f"📝 Ye mere knowledge base me nahi hai — note #{n} save kar diya hai.\n"
         "⚠️ Mera brain abhi ON nahi hai (koi key set nahi hai), isliye main "
-        "iska jawab khud nahi de paya. Note save hai — Muse check karke jawab dega."
+        "iska jawab khud nahi de paya. Seedha Muse se main chat me pooch lo."
     )
 
 
@@ -1442,11 +1567,14 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
     1. Agar /sikhao ke baad instructions ka wait hai to skill save karo.
     2. Skills me match dhoondho (Ram ki sikhayi hui).
     3. Message me link ho to page padh kar brain se jawab do
-       (fetch fail ho to normal flow par wapas — crash nahi).
+       (page padh liya par brain fail ho to seedha batao — KB/note
+       fallback me mat giro).
+    3b. Built-in tools ka intent (mausam/time/wiki/calc/kholo) — seedha
+        tools se jawab do, brain ko bhejne se pehle (v4.6).
     4. Brain (multi-brain, agar koi key hai) — skill + status ke saath.
     5. Knowledge base.
-    6. Kuch na mile to note save karo. Koi brain ON na ho to seedha batao ki
-       brain ON nahi hai — jawab dene ka vaada mat karo."""
+    6. Kuch na mile to note save karo — honest fallback, kabhi ye vaada
+       mat karo ki Muse check karke jawab dega."""
     if not _is_owner(update):
         return
     text = (update.message.text or "").strip()
@@ -1481,6 +1609,19 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
         handled = await _answer_about_link(update, urls[0], question)
         if handled:
             return
+        # Page padh liya, par brain jawab nahi de paya — seedha batao,
+        # KB/note fallback me mat giro (v4.6).
+        await update.message.reply_text(
+            "🔗 Page padh liya, par brain se jawab nahi mil paya "
+            "(network ya quota problem). Thodi der baad dobara try karo."
+        )
+        return
+    # 3b. Built-in tools ka intent (v4.6) — mausam/time/wiki/calc/kholo
+    # seedha tools se jawab do, brain ko bhejne se pehle.
+    intent_reply = _route_builtin_intent(text)
+    if intent_reply:
+        await update.message.reply_text(intent_reply, disable_web_page_preview=True)
+        return
     # 4. Brain (multi-brain: Gemini -> Groq -> OpenRouter -> Pollinations
     #    -> DeepSeek -> OpenAI -> Anthropic; koi key na ho to None).
     brain_answer = brain_mod.answer(text, skill=None, kb_summary=KB_SUMMARY)
