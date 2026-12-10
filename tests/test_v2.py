@@ -15,7 +15,8 @@ import integrations
 import render_app
 import tools
 
-BRAIN_KEYS = ["GEMINI_API_KEY", "DEEPSEEK_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"]
+BRAIN_KEYS = ["GEMINI_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY",
+              "DEEPSEEK_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"]
 
 
 @pytest.fixture(autouse=True)
@@ -229,6 +230,8 @@ def test_video_handler_sends_three_files(monkeypatch, tmp_path):
     monkeypatch.setattr(bot, "FILES_DIR", str(tmp_path))
     monkeypatch.setattr("brain.answer_raw", lambda p, system=None: VIDEO_ANSWER)
     monkeypatch.setenv("GEMINI_API_KEY", "dummy")
+    started = []
+    monkeypatch.setattr(bot, "_start_video_gen_thread", lambda u, t: started.append(t))
     upd = FakeUpdate("/video gravity")
     run(bot.video_cmd(upd, FakeContext(args=["gravity"])))
     assert len(upd.message.documents) == 3
@@ -241,22 +244,32 @@ def test_video_handler_sends_three_files(monkeypatch, tmp_path):
     assert "manim render" in reply
     assert "GravityScene" in reply
     assert "RENDER nahi hai" in reply
+    assert "EXPERIMENTAL free video" in reply
+    assert started == ["gravity"]
 
 
 def test_video_handler_no_brain(monkeypatch):
+    # Brain OFF ho to prep nahi banti — seedha free video try hota hai.
+    started = []
+    monkeypatch.setattr(bot, "_start_video_gen_thread", lambda u, t: started.append(t))
     upd = FakeUpdate("/video gravity")
     run(bot.video_cmd(upd, FakeContext(args=["gravity"])))
-    assert "brain chahiye" in upd.message.replies[0]
+    assert len(upd.message.documents) == 0
+    assert "free video try" in upd.message.replies[0]
+    assert started == ["gravity"]
 
 
 def test_video_handler_unparsed_answer(monkeypatch, tmp_path):
     monkeypatch.setattr(bot, "FILES_DIR", str(tmp_path))
     monkeypatch.setattr("brain.answer_raw", lambda p, system=None: "plain text, no code")
     monkeypatch.setenv("GEMINI_API_KEY", "dummy")
+    started = []
+    monkeypatch.setattr(bot, "_start_video_gen_thread", lambda u, t: started.append(t))
     upd = FakeUpdate("/video gravity")
     run(bot.video_cmd(upd, FakeContext(args=["gravity"])))
     assert len(upd.message.documents) == 1
     assert upd.message.documents[0][0].endswith(".md")
+    assert started == ["gravity"]
 
 
 def test_extract_video_sections():
@@ -283,8 +296,12 @@ def test_brain_cmd_shows_status(monkeypatch):
 
 
 def test_brain_status_text_none_on(monkeypatch):
+    # v3: koi keyed brain ON na ho to bhi Pollinations (bina key ka
+    # free fallback) ON rehta hai — isliye "keyed brain" wording hai.
     text = bot.brain_status_text()
-    assert "Koi brain ON nahi hai" in text
+    assert "Koi keyed brain ON nahi hai" in text
+    assert "Pollinations" in text
+    assert "✅ ON" in text
 
 
 # --- /github + /render ---

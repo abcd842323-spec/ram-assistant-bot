@@ -30,30 +30,41 @@ Commands:
   /calc <expr>    — safe calculator
   /time       — aaj ki date + IST time
   /kholo [naam]   — sites kholne ke buttons/links
-  /brain      — kaun se AI brains ON hain (Gemini/DeepSeek/OpenAI/Anthropic)
+  /brain      — kaun se AI brains ON hain (Gemini/Groq/OpenRouter/Pollinations/DeepSeek/OpenAI/Anthropic)
   /photo <prompt> — free AI image banao (Pollinations, koi key nahi)
   /code <task>    — brain se code likhwao, file bhejta hai
-  /video <topic>  — video PREP: Manim script + voiceover + shot list
-                    (Render par video render NAHI hota — PC par Claude Code
-                    se render karna padta hai, command batata hai)
+  /link <url> [sawal] — link do, bot page padh kar jawab/summary deta hai
+  /pdf <topic>    — brain se structured PDF banao, file bhejta hai
+  /app <idea>     — brain se single-file HTML app banao, file bhejta hai
+  /video <topic>  — video PREP: Manim script + voiceover + shot list,
+                    + EXPERIMENTAL free video try (HF ZeroGPU — quota
+                    khatam ho to prep hi milti hai, honest note ke saath)
   /github repos   — GitHub repos + latest commit (GITHUB_PAT chahiye)
   /render status  — Render services + last deploy (RENDER_API_KEY chahiye)
   Photo ya document bhejo — data/files/ me save ho jayega
-  Koi bhi text bhejo — pehle skills, phir knowledge base, phir (agar
-  koi brain key hai) brain se jawab, warna note save
+  Link wala message bhejo — bot page padh kar us par jawab deta hai
+  Koi bhi text bhejo — pehle skills, phir link, phir knowledge base,
+  phir (agar koi brain key hai) brain se jawab, warna note save
 
 Honest limit: Telegram bot phone ki app khud nahi khol sakta — /kholo
 sirf link/button bhejta hai, tap karne par site browser me khulti hai.
-Render (free server) par video render nahi hota — sirf video ki taiyaari
-(script/voiceover/shot list) banti hai; render PC par hota hai.
+Render (free server) par video render nahi hota — /video pehle prep
+banata hai, phir ek EXPERIMENTAL free video try karta hai (Hugging Face
+ZeroGPU public Space — free quota sirf ~5 min/day, aksar khatam milti
+hai; fail ho to prep hi kaam aati hai). Flow/Veo/Kling PAID hain.
 
 Skills: skills/ folder me SKILL.md files hain. Ram /sikhao se nayi
 skill sikhata hai — restart ke bina turant live ho jati hai.
 Brain (multi-brain, sab optional): GEMINI_API_KEY (free) primary;
+GROQ_API_KEY / OPENROUTER_API_KEY (free, no card) aur Pollinations
+text (bina key ke, last-resort fallback) bhi try hote hain;
 DEEPSEEK_API_KEY / OPENAI_API_KEY / ANTHROPIC_API_KEY (paid, Ram ki
-marzi) set hon to wo bhi try hote hain — order Gemini -> DeepSeek ->
-OpenAI -> Anthropic. Koi key na ho ya call fail ho to chupchaap
-knowledge-base/skills jawab par wapas aa jata hai.
+marzi) set hon to wo bhi try hote hain — order Gemini -> Groq ->
+OpenRouter -> Pollinations -> DeepSeek -> OpenAI -> Anthropic.
+Hugging Face Inference API ko brain ke roop me wire NAHI kiya —
+uske free credits Oct/Nov 2026 se band hain (calls 402 fail hote hain).
+Koi key na ho ya call fail ho to chupchaap knowledge-base/skills
+jawab par wapas aa jata hai.
 Local health page: PC par `python bot.py --local` chalao to
 http://127.0.0.1:8000/health par status milta hai.
 
@@ -69,9 +80,11 @@ me mat bhejo. Ye bot sirf Ram (Telegram ID 5802852969) ko jawab deta hai —
 koi aur message kare to ignore karta hai.
 """
 
+import asyncio
 import io
 import os
 import re
+import threading
 
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import (
@@ -86,8 +99,10 @@ from telegram.ext import (
 from store import store
 import brain as brain_mod
 import integrations
+import pdfgen
 import skillkit
 import tools
+import video_gen
 
 # --- .env file (PC run): env var set ho to use, warna .env se lo ---
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -167,7 +182,10 @@ WELCOME_TEXT = (
     "🧠 /brain — kaun se AI brains ON hain\n"
     "🖼️ /photo <prompt> — free AI image banao\n"
     "💻 /code <task> — brain se code likhwao\n"
-    "🎬 /video <topic> — video ki taiyaari (script + voiceover)\n"
+    "🔗 /link <url> [sawal] — link do, page padh kar jawab doon\n"
+    "📄 /pdf <topic> — brain se PDF banao\n"
+    "📱 /app <idea> — brain se single-file HTML app banao\n"
+    "🎬 /video <topic> — video ki taiyaari + experimental free video try\n"
     "🐙 /github repos — GitHub repos + latest commit\n"
     "☁️ /render status — Render services + last deploy\n"
     "🆘 /madad — poori list, ek line me har kaam\n"
@@ -201,7 +219,10 @@ HELP_TEXT = (
     "/brain — kaun se AI brains ON hain\n"
     "/photo <prompt> — free AI image banao\n"
     "/code <task> — brain se code likhwao\n"
-    "/video <topic> — video ki taiyaari (script + voiceover)\n"
+    "/link <url> [sawal] — link do, page padh kar jawab/summary\n"
+    "/pdf <topic> — brain se PDF banao\n"
+    "/app <idea> — brain se single-file HTML app banao\n"
+    "/video <topic> — video ki taiyaari + experimental free video try\n"
     "/github repos — GitHub repos + latest commit\n"
     "/render status — Render services + last deploy\n\n"
     "Photo ya document bhejo — save ho jayega.\n"
@@ -227,21 +248,27 @@ MADAD_TEXT = (
     "🧮 /calc <expression> — hisaab karo (jaise /calc 150*12)\n"
     "🕐 /time — aaj ki date aur IST time\n"
     "🔗 /kholo — sites kholne ke buttons (YouTube, Gmail, Blogger...)\n"
-    "🧠 /brain — kaun se AI brains ON hain (Gemini/DeepSeek/OpenAI/Anthropic)\n"
+    "🧠 /brain — kaun se AI brains ON hain (Gemini/Groq/OpenRouter/Pollinations/DeepSeek/OpenAI/Anthropic)\n"
     "🖼️ /photo <prompt> — free AI image banao (Pollinations, koi key nahi)\n"
     "💻 /code <task> — brain se code likhwao, file bhejta hai (jaise /code python EMI calculator)\n"
-    "🎬 /video <topic> — video ki TAIYAARI: Manim script + voiceover + shot list, files bhejta hai\n"
+    "🔗 /link <url> [sawal] — link do, page padh kar us par jawab/summary deta hai (jaise /link https://example.com ye kya hai?). Seedha link wala message bhi bhej sakte ho — bot khud padh lega.\n"
+    "📄 /pdf <topic> — brain se structured PDF banao, file bhejta hai (jaise /pdf EMI kaise calculate karein). PDF Roman-script (Hinglish/English) me banta hai — Devanagari '?' ban jata hai.\n"
+    "📱 /app <idea> — brain se ek single-file HTML app banao, file bhejta hai (jaise /app EMI calculator). File ko browser me kholo, app chal jayega.\n"
+    "🎬 /video <topic> — video ki TAIYAARI: Manim script + voiceover + shot list, files bhejta hai. Uske baad EXPERIMENTAL free video bhi try karta hai (Hugging Face ZeroGPU — free quota sirf ~5 min/day, aksar khatam milti hai; ban gaya to video yahin bhej dunga, nahi bana to prep files hi kaam aayengi).\n"
     "🐙 /github repos — GitHub repos + latest commit (GITHUB_PAT chahiye)\n"
     "☁️ /render status — Render services + last deploy (RENDER_API_KEY chahiye)\n"
     "❓ /help — chhoti command list\n"
     "🆘 /madad — ye poori list\n\n"
-    "💬 Seedha sawal bhi likh sakte ho — pehle skills, phir knowledge\n"
-    "base, phir brain (agar koi key lagi hai) se jawab dunga.\n\n"
+    "💬 Seedha sawal bhi likh sakte ho — pehle skills, phir link (agar message\n"
+    "me link hai to page padh kar jawab dunga), phir knowledge base, phir\n"
+    "brain (agar koi key lagi hai) se jawab dunga.\n\n"
     "⚠️ Main ye nahi kar sakta: video RENDER karna (Render server par\n"
-    "professional video nahi banta — /video sirf script + voiceover +\n"
-    "shot list banata hai, render PC par Claude Code + Manim se hota hai),\n"
-    "YouTube upload karna, PC ki files kholna, phone ki app khud kholna,\n"
-    "web browse karna jaise Muse karta hai. /kholo sirf link bhejta hai —\n"
+    "professional video nahi banta — /video pehle script + voiceover +\n"
+    "shot list banata hai, phir ek EXPERIMENTAL free video try karta hai\n"
+    "jo free GPU quota par chalta hai — quota khatam ho to video nahi\n"
+    "banega, prep hi milegi), YouTube upload karna, PC ki files kholna,\n"
+    "phone ki app khud kholna, login wali sites kholna (Facebook/Instagram\n"
+    "ke login-wall links nahi padh pata). /kholo sirf link bhejta hai —\n"
     "tap karne par site browser me khulti hai. PC wala kaam karne ke liye\n"
     "PC par Claude Code chahiye."
 )
@@ -616,32 +643,37 @@ async def madad(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 _BRAIN_INFO = (
     "Gemini — FREE key (aistudio.google.com), pehle se live hai.\n"
+    "Groq — FREE key (console.groq.com, no card): 30 req/min, 1,000/day.\n"
+    "OpenRouter — FREE key (openrouter.ai/keys, no card): :free models, "
+    "20 req/min, 50/day.\n"
+    "Pollinations text — koi key nahi: 1 req/45 sec, 100/day, best-effort.\n"
     "DeepSeek / OpenAI / Anthropic — PAID keys hain. Key kharidna ya "
     "nahi, ye sirf tumhara faisla hai — bot khud kabhi account ya "
-    "key nahi banata, aur bina key ke bhi poora kaam karta hai."
+    "key nahi banata, aur bina key ke bhi poora kaam karta hai.\n"
+    "Hugging Face Inference API ko brain ke roop me wire NAHI kiya — "
+    "uske free credits Oct/Nov 2026 se band hain."
 )
 
 
 def brain_status_text():
     """Kaun se brains ON hain — /brain aur web chat dono ke liye."""
-    active = brain_mod.active_brains()
     lines = ["🧠 Brain status:"]
-    for name, model in [
-        ("Gemini", brain_mod.MODEL),
-        ("DeepSeek", "deepseek-chat"),
-        ("OpenAI", "gpt-4o-mini"),
-        ("Anthropic", "claude-3-5-haiku-20241022"),
-    ]:
-        on = any(n == name for n, _ in active)
+    for name, model, on, note in brain_mod.brain_status_list():
         mark = "✅ ON" if on else "⚪ OFF (key nahi lagi)"
-        lines.append(f"• {name} ({model}) — {mark}")
+        lines.append(f"• {name} ({model}) — {mark} — {note}")
+    active = brain_mod.active_brains()
     if active:
         order = " → ".join(n for n, _ in active)
-        lines.append("\nOrder: " + order + " (pehla working brain jeetta hai).")
+        lines.append(
+            "\nOrder: " + order
+            + " → Pollinations (free fallback, bina key ke) "
+            "(pehla working brain jeetta hai)."
+        )
     else:
         lines.append(
-            "\n⚠️ Koi brain ON nahi hai — jawab skills/knowledge base se "
-            "aayega. Gemini free key lagao to brain ON ho jayega."
+            "\n⚠️ Koi keyed brain ON nahi hai — Pollinations (bina key ka "
+            "free fallback) se chhote jawab milenge. Gemini free key lagao "
+            "to brain poora ON ho jayega."
         )
     lines.append("\n" + _BRAIN_INFO)
     return "\n".join(lines)
@@ -827,6 +859,205 @@ async def code_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
 
 
+async def _answer_about_link(update, url, question):
+    """Link fetch karke brain se jawab do. Success par True,
+    fetch/brain fail par False (caller normal flow par wapas jaye)."""
+    try:
+        title, text = tools.fetch_url_text(url)
+    except ValueError as e:
+        await update.message.reply_text("🔗 " + str(e))
+        return True
+    except Exception:
+        await update.message.reply_text(
+            "🔗 Link khul nahi paya (network problem). Dobara try karo."
+        )
+        return True
+    prompt = tools.link_answer_prompt(url, title, text, question)
+    answer = brain_mod.answer_raw(prompt)
+    if not answer:
+        return False
+    shown_title = title or url
+    await update.message.reply_text(
+        "🔗 " + shown_title + "\n\n" + answer,
+        disable_web_page_preview=True,
+    )
+    return True
+
+
+async def link_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """ /link <url> [sawal] — page padh kar brain se jawab do."""
+    if not _is_owner(update):
+        return
+    args = " ".join(context.args).strip()
+    if not args:
+        await update.message.reply_text(
+            "Likho: /link <url> [sawal] — jaise /link https://example.com ye kya hai?\n"
+            "Seedha link wala message bhi bhej sakte ho, bot khud padh lega."
+        )
+        return
+    urls = tools.extract_urls(args)
+    if not urls:
+        await update.message.reply_text(
+            "🔗 Isme koi link nahi mila — http:// ya https:// wala link do."
+        )
+        return
+    url = urls[0]
+    question = args.replace(url, "", 1).strip()
+    handled = await _answer_about_link(update, url, question or None)
+    if not handled:
+        await update.message.reply_text(
+            "🔗 Page padh liya, par brain se jawab nahi mil paya "
+            "(network ya quota problem). Thodi der baad dobara try karo."
+        )
+
+
+async def pdf_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """ /pdf <topic> — brain se structured content likhwao, real PDF bhejta hai.
+    PDF Roman-script (Hinglish/English) me banta hai — fpdf2 core fonts
+    sirf latin-1 hain, Devanagari '?' ban jata hai."""
+    if not _is_owner(update):
+        return
+    topic = " ".join(context.args).strip()
+    if not topic:
+        await update.message.reply_text(
+            "Likho: /pdf <topic> — jaise /pdf EMI kaise calculate karein"
+        )
+        return
+    if not brain_mod.has_any_brain():
+        await update.message.reply_text(
+            "📄 PDF banane ke liye brain chahiye — abhi koi brain ON nahi hai.\n"
+            "Gemini free key lagao (AI Studio se, free hai), phir /pdf try karo."
+        )
+        return
+    prompt = (
+        "Write a structured document in ROMAN script only (Hinglish/English, "
+        "NO Devanagari characters) about: " + topic + ". Use EXACTLY this format:\n\n"
+        "# <Title>\n"
+        "## <Heading 1>\n"
+        "- bullet point (short, one line)\n"
+        "- bullet point\n"
+        "## <Heading 2>\n"
+        "- bullet point\n"
+        "- bullet point\n\n"
+        "3-5 headings, 3-6 bullets each, short lines. No extra talk outside this format."
+    )
+    answer = brain_mod.answer_raw(prompt)
+    if not answer:
+        await update.message.reply_text(
+            "📄 Brain se PDF content nahi mil paya (network ya quota problem). "
+            "Thodi der baad dobara try karo."
+        )
+        return
+    title, sections = pdfgen.parse_structured(answer)
+    if not sections:
+        await update.message.reply_text(
+            "📄 Brain ne structured content nahi diya — topic ko aur saaf likh kar "
+            "dobara try karo."
+        )
+        return
+    try:
+        data = pdfgen.build_pdf_bytes(title or topic, sections)
+    except Exception:
+        await update.message.reply_text(
+            "📄 PDF banate waqt gadbad ho gayi. Dobara try karo."
+        )
+        return
+    filename = "pdf_" + _slug(topic, "document") + ".pdf"
+    path = _unique_path(filename)
+    try:
+        with open(path, "wb") as f:
+            f.write(data)
+        store.record_file(os.path.basename(path), os.path.getsize(path) // 1024, "")
+        with open(path, "rb") as f:
+            await update.message.reply_document(
+                document=f,
+                filename=os.path.basename(path),
+                caption=(
+                    "📄 " + (title or topic)
+                    + "\n\nYe PDF hai — kholo aur padho. Roman-script me hai."
+                ),
+            )
+    except Exception:
+        await update.message.reply_text(
+            "📄 PDF ban gaya tha, par Telegram ko bhejte waqt gadbad ho gayi. "
+            "Dobara try karo."
+        )
+
+
+_APP_MAX_LINES = 400
+
+
+async def app_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """ /app <idea> — brain se ONE single-file HTML app likhwao, file bhejta hai.
+    File ko browser me kholo — app chal jayega (inline CSS+JS)."""
+    if not _is_owner(update):
+        return
+    idea = " ".join(context.args).strip()
+    if not idea:
+        await update.message.reply_text(
+            "Likho: /app <idea> — jaise /app EMI calculator banao"
+        )
+        return
+    if not brain_mod.has_any_brain():
+        await update.message.reply_text(
+            "📱 App banane ke liye brain chahiye — abhi koi brain ON nahi hai.\n"
+            "Gemini free key lagao (AI Studio se, free hai), phir /app try karo."
+        )
+        return
+    prompt = (
+        "Write ONE complete single-file HTML app for: " + idea + ". "
+        "Inline CSS in <style> and JS in <script>, mobile-friendly, "
+        "works by opening the file in a browser (no external files, "
+        "no external images). Return ONLY ONE fenced ```html block, "
+        "no extra text outside the block. Max 400 lines."
+    )
+    answer = brain_mod.answer_raw(prompt)
+    if not answer:
+        await update.message.reply_text(
+            "📱 Brain se app nahi mil paya (network ya quota problem). "
+            "Thodi der baad dobara try karo."
+        )
+        return
+    code, _rest = _extract_fenced_code(answer)
+    if not code:
+        # Brain ne fence nahi diya — poora jawab HTML lagta ho to le lo.
+        if "<html" in answer.lower() or "<!doctype" in answer.lower():
+            code = answer.strip()
+        else:
+            await update.message.reply_text(
+                "📱 Brain ne HTML app nahi diya — idea ko aur saaf likh kar "
+                "dobara try karo (jaise /app EMI calculator banao)."
+            )
+            return
+    lines = code.split("\n")
+    truncated = False
+    if len(lines) > _APP_MAX_LINES:
+        code = "\n".join(lines[:_APP_MAX_LINES])
+        truncated = True
+    filename = "app_" + _slug(idea, "app") + ".html"
+    path = _unique_path(filename)
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(code + "\n")
+        store.record_file(os.path.basename(path), os.path.getsize(path) // 1024, "")
+        note = (
+            "📱 App ready — '" + idea + "'\n"
+            "File ko browser me kholo, app chal jayega.\n"
+            "Ye ek single-file HTML app hai (CSS+JS andar hi hai)."
+        )
+        if truncated:
+            note += "\n⚠️ App 400 lines se zyada tha, isliye pehli 400 lines bheji hain."
+        with open(path, "rb") as f:
+            await update.message.reply_document(
+                document=f, filename=os.path.basename(path), caption=note
+            )
+    except Exception:
+        await update.message.reply_text(
+            "📱 App ban gaya tha, par file bhejte waqt gadbad ho gayi. "
+            "Dobara try karo."
+        )
+
+
 def _extract_video_sections(answer):
     """Brain ke jawab se (manim_code, voiceover, shots) nikalo.
     Parse fail ho to (None, None, None)."""
@@ -844,10 +1075,80 @@ def _extract_video_sections(answer):
     return code, voiceover, shots
 
 
+def _send_thread_message(bot_token, chat_id, text):
+    """Background thread se Ram ko ek message bhejo (apna Bot instance)."""
+    try:
+        from telegram import Bot
+
+        bot = Bot(token=bot_token)
+        asyncio.run(bot.send_message(chat_id=chat_id, text=text))
+    except Exception:
+        pass
+
+
+def _video_gen_worker(bot_token, chat_id, topic):
+    """Background thread: EXPERIMENTAL free video (HF ZeroGPU) try karo.
+    Ban gaya to video bhej do; fail ho to honest reason bhej do.
+    Prep files pehle se bheji ja chuki hoti hain — ye sirf bonus try hai."""
+    prompt = topic + " — cinematic short clip"
+    try:
+        data, filename = video_gen.generate_video(prompt)
+    except video_gen.VideoGenError as e:
+        _send_thread_message(bot_token, chat_id, e.reason)
+        return
+    except Exception:
+        _send_thread_message(
+            bot_token,
+            chat_id,
+            "🎬 Free video try kiya, par kuch gadbad ho gayi — "
+            "prep files upar hain, unse video baad me ban jayega.",
+        )
+        return
+    try:
+        from telegram import Bot
+
+        bot = Bot(token=bot_token)
+        asyncio.run(
+            bot.send_video(
+                chat_id=chat_id,
+                video=io.BytesIO(data),
+                filename=filename,
+                caption=(
+                    "🎬 Free video ban gaya — '" + topic + "'\n\n"
+                    "Experimental free AI video (Hugging Face ZeroGPU, "
+                    "1-sec clip). Poora video abhi bhi PC par Manim se "
+                    "banta hai — prep files upar hain."
+                ),
+            )
+        )
+    except Exception:
+        _send_thread_message(
+            bot_token,
+            chat_id,
+            "🎬 Video ban gaya tha, par Telegram ko bhejte waqt gadbad ho gayi.",
+        )
+
+
+def _start_video_gen_thread(update, topic):
+    """Free video attempt ko background thread me chalao — bot turant
+    reply de deta hai, video taiyaar hote hi aata hai. Chat ID na mile
+    (jaise tests me) to chupchaap skip — prep pehle se bhej di hoti hai."""
+    chat = getattr(update, "effective_chat", None)
+    chat_id = getattr(chat, "id", None) if chat else None
+    if not chat_id or not BOT_TOKEN:
+        return
+    t = threading.Thread(
+        target=_video_gen_worker, args=(BOT_TOKEN, chat_id, topic), daemon=True
+    )
+    t.start()
+
+
 async def video_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Video PREP skill — Manim script + voiceover + shot list banata hai.
-    HONEST LIMIT: Render par video render NAHI hota. Ye sirf taiyaari
-    hai; render PC par Claude Code + Manim se hota hai."""
+    """Video PREP skill — Manim script + voiceover + shot list banata hai,
+    phir EXPERIMENTAL free video (HF ZeroGPU) background me try karta hai.
+    HONEST LIMIT: Render par video render NAHI hota. Prep hi pakki hai;
+    free video free GPU quota par chalta hai — quota khatam ho to nahi
+    banega. Poora render PC par Claude Code + Manim se hota hai."""
     if not _is_owner(update):
         return
     topic = " ".join(context.args).strip()
@@ -858,10 +1159,14 @@ async def video_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
         return
     if not brain_mod.has_any_brain():
+        # Brain OFF hai to prep nahi ban sakti — seedha free video try karo.
         await update.message.reply_text(
-            "🎬 Video prep ke liye brain chahiye — abhi koi brain ON nahi hai.\n"
-            "Gemini free key lagao (AI Studio se, free hai), phir /video try karo."
+            "🎬 Brain OFF hai, isliye script/voiceover prep nahi ban payi — "
+            "seedha EXPERIMENTAL free video try kar raha hun (Hugging Face "
+            "ZeroGPU). Ban gaya to yahin bhej dunga (2-10 min lag sakte hain), "
+            "quota khatam hui to bata dunga."
         )
+        _start_video_gen_thread(update, topic)
         return
     prompt = (
         "Prepare a 30-60 second vertical 9:16 educational video about: "
@@ -900,9 +1205,12 @@ async def video_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     caption=(
                         "🎬 Video prep — '" + topic + "'\n"
                         "Format thoda alag aaya, isliye poora jawab ek file me hai.\n\n"
+                        "🎬 EXPERIMENTAL free video bhi try ho raha hai — "
+                        "ban gaya to yahin bhej dunga.\n\n"
                         + _VIDEO_LIMIT_NOTE
                     ),
                 )
+            _start_video_gen_thread(update, topic)
         except Exception:
             await update.message.reply_text(
                 "🎬 Video prep ban gaya tha, par file bhejte waqt gadbad ho gayi. "
@@ -941,6 +1249,9 @@ async def video_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     caption = (
         "🎬 Video prep ready — '" + topic + "'\n"
         "Files: " + names + "\n\n"
+        "🎬 EXPERIMENTAL free video bhi try ho raha hai (Hugging Face "
+        "ZeroGPU) — ban gaya to yahin bhej dunga (2-10 min), nahi bana "
+        "to bata dunga.\n\n"
         "⚠️ Ye RENDER nahi hai — sirf taiyaari hai (script + voiceover + shot list).\n\n"
         "PC par render karne ke liye:\n"
         "1) Ye files PC par ek folder me download karo.\n"
@@ -956,6 +1267,7 @@ async def video_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     document=f, filename=os.path.basename(p)
                 )
         await update.message.reply_text(caption)
+        _start_video_gen_thread(update, topic)
     except Exception:
         await update.message.reply_text(
             "🎬 Files ban gayi thi, par Telegram ko bhejte waqt gadbad ho gayi. "
@@ -1129,9 +1441,11 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Free text — jawab ka order:
     1. Agar /sikhao ke baad instructions ka wait hai to skill save karo.
     2. Skills me match dhoondho (Ram ki sikhayi hui).
-    3. Brain (multi-brain, agar koi key hai) — skill + status ke saath.
-    4. Knowledge base.
-    5. Kuch na mile to note save karo. Koi brain ON na ho to seedha batao ki
+    3. Message me link ho to page padh kar brain se jawab do
+       (fetch fail ho to normal flow par wapas — crash nahi).
+    4. Brain (multi-brain, agar koi key hai) — skill + status ke saath.
+    5. Knowledge base.
+    6. Kuch na mile to note save karo. Koi brain ON na ho to seedha batao ki
        brain ON nahi hai — jawab dene ka vaada mat karo."""
     if not _is_owner(update):
         return
@@ -1160,18 +1474,25 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
             disable_web_page_preview=True,
         )
         return
-    # 3. Brain (multi-brain: Gemini -> DeepSeek -> OpenAI -> Anthropic;
-    #    koi key na ho to None).
+    # 3. Link intelligence — message me URL ho to page padh kar jawab do.
+    urls = tools.extract_urls(text)
+    if urls:
+        question = text.replace(urls[0], "", 1).strip() or None
+        handled = await _answer_about_link(update, urls[0], question)
+        if handled:
+            return
+    # 4. Brain (multi-brain: Gemini -> Groq -> OpenRouter -> Pollinations
+    #    -> DeepSeek -> OpenAI -> Anthropic; koi key na ho to None).
     brain_answer = brain_mod.answer(text, skill=None, kb_summary=KB_SUMMARY)
     if brain_answer:
         await update.message.reply_text(brain_answer, disable_web_page_preview=True)
         return
-    # 4. Knowledge base.
+    # 5. Knowledge base.
     answer = _kb_answer(text)
     if answer:
         await update.message.reply_text(answer, disable_web_page_preview=True)
         return
-    # 5. Note save karo. Key na ho to seedha batao ki brain ON nahi hai.
+    # 6. Note save karo. Key na ho to seedha batao ki brain ON nahi hai.
     n = _add_note(text, tag="muse-check")
     await update.message.reply_text(_note_fallback_text(n))
 
@@ -1206,6 +1527,9 @@ def register_handlers(application):
     application.add_handler(CommandHandler("brain", brain_cmd))
     application.add_handler(CommandHandler("photo", photo))
     application.add_handler(CommandHandler("code", code_cmd))
+    application.add_handler(CommandHandler("link", link_cmd))
+    application.add_handler(CommandHandler("pdf", pdf_cmd))
+    application.add_handler(CommandHandler("app", app_cmd))
     application.add_handler(CommandHandler("video", video_cmd))
     application.add_handler(CommandHandler("github", github_cmd))
     application.add_handler(CommandHandler("render", render_cmd))

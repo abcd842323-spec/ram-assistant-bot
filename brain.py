@@ -2,15 +2,27 @@
 Ram Assistant Bot — brain (multi-brain, sab optional)
 
 Primary: Gemini (GEMINI_API_KEY, free tier) — pehle se live hai.
-Optional (sirf tab jab env key set ho — key na ho to wo brain chupchaap
-skip hota hai, bot kabhi crash nahi karta):
+FREE brains (koi card nahi, free key ya bina key ke):
+  Groq       (GROQ_API_KEY,      model openai/gpt-oss-120b — free tier:
+              30 req/min, 1,000 req/day, 8,000 tokens/min — console.groq.com)
+  OpenRouter (OPENROUTER_API_KEY, model openrouter/free — free models only:
+              20 req/min, 50 req/day bina credits ke — openrouter.ai)
+  Pollinations (koi key NAHI chahiye — text.pollinations.ai, free:
+              1 request per 45 sec per IP, max 100 replies/day,
+              replies max ~1,500 tokens, best-effort)
+SKIPPED: Hugging Face Inference API — Oct/Nov 2026 se free accounts ko
+  koi inference credit nahi milta (calls HTTP 402 fail hote hain);
+  isliye HF ko brain ke roop me wire NAHI kiya (README.md dekho).
+Optional PAID brains (sirf tab jab env key set ho):
   DeepSeek  (DEEPSEEK_API_KEY,  model deepseek-chat)
   OpenAI    (OPENAI_API_KEY,    model gpt-4o-mini)
   Anthropic (ANTHROPIC_API_KEY, model claude-3-5-haiku-20241022)
 
-Order: Gemini -> DeepSeek -> OpenAI -> Anthropic. Pehla working
-brain jeetta hai. DeepSeek/OpenAI/Anthropic keys PAID hote hain —
-Ram ko khud kharidne hain, ye bot kabhi khud account/key nahi banata.
+Order: Gemini -> Groq -> OpenRouter -> Pollinations -> DeepSeek ->
+OpenAI -> Anthropic. Pehla working brain jeetta hai. Keyed brains
+ke liye key chahiye; Pollinations bina key ke last-resort fallback hai.
+Paid keys Ram ko khud kharidne hain — ye bot kabhi khud account/key
+nahi banata.
 
 Sirf stdlib urllib use hota hai — koi naya heavy SDK nahi.
 Koi bhi call fail ho (network, quota, galat key) to None milta hai
@@ -18,10 +30,13 @@ aur agla brain try hota hai; sab fail hon to bot knowledge-base /
 skills jawab par wapas aa jata hai.
 
 Key kabhi code me mat likho. Keys kaise milein (README.md dekho):
-  Gemini:    https://aistudio.google.com (FREE)
-  DeepSeek:  https://platform.deepseek.com (paid)
-  OpenAI:    https://platform.openai.com/api-keys (paid)
-  Anthropic: https://console.anthropic.com (paid)
+  Gemini:     https://aistudio.google.com (FREE)
+  Groq:       https://console.groq.com (FREE, no card)
+  OpenRouter: https://openrouter.ai/keys (FREE, no card)
+  Pollinations: koi key nahi — https://text.pollinations.ai (FREE)
+  DeepSeek:   https://platform.deepseek.com (paid)
+  OpenAI:     https://platform.openai.com/api-keys (paid)
+  Anthropic:  https://console.anthropic.com (paid)
 """
 
 import json
@@ -41,6 +56,16 @@ DEEPSEEK_API_URL = "https://api.deepseek.com/v1/chat/completions"
 OPENAI_API_URL = "https://api.openai.com/v1/chat/completions"
 ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages"
 ANTHROPIC_VERSION = "2023-06-01"
+
+# --- FREE brains (koi card nahi) ---
+# Groq: OpenAI-compatible chat API, free tier (no card).
+GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
+# OpenRouter: sirf :free models — default router "openrouter/free"
+# (models rotate karte hain, isliye router use karo, fixed ID nahi).
+OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"
+# Pollinations text: bina key ke, OpenAI-compatible endpoint.
+# Free limits: 1 req/45 sec per IP, max 100 replies/day, replies ~1,500 tokens.
+POLLINATIONS_API_URL = "https://text.pollinations.ai/openai"
 
 
 def build_prompt(user_text, skill=None, kb_summary=""):
@@ -121,8 +146,26 @@ def has_anthropic_key():
     return bool(os.environ.get("ANTHROPIC_API_KEY", "").strip())
 
 
+def has_groq_key():
+    """Groq free key set hai ya nahi (console.groq.com, no card)."""
+    return bool(os.environ.get("GROQ_API_KEY", "").strip())
+
+
+def has_openrouter_key():
+    """OpenRouter free key set hai ya nahi (openrouter.ai/keys, no card)."""
+    return bool(os.environ.get("OPENROUTER_API_KEY", "").strip())
+
+
+def has_pollinations():
+    """Pollinations text ko koi key nahi chahiye — hamesha available
+    (free, rate-limited: 1 req/45 sec per IP, max 100/day)."""
+    return True
+
+
 def has_any_brain():
-    """Koi bhi brain ON hai ya nahi."""
+    """Koi keyed brain ON hai ya nahi (Pollinations ko count nahi karta —
+    wo bina key ka last-resort fallback hai, /code aur /video jaise
+    lambe kaam ke liye kaafi nahi)."""
     return bool(active_brains())
 
 
@@ -131,11 +174,16 @@ def _model(env_name, default):
 
 
 def active_brains():
-    """Kaun se brains ON hain — [(name, model), ...] order me.
-    Sirf wahi jinki env key set hai."""
+    """Kaun se KEYED brains ON hain — [(name, model), ...] order me.
+    Sirf wahi jinki env key set hai. Pollinations isme nahi hai —
+    wo bina key ka fallback hai (brain_status_list me dikhta hai)."""
     out = []
     if has_key():
         out.append(("Gemini", MODEL))
+    if has_groq_key():
+        out.append(("Groq", _model("GROQ_MODEL", "openai/gpt-oss-120b")))
+    if has_openrouter_key():
+        out.append(("OpenRouter", _model("OPENROUTER_MODEL", "openrouter/free")))
     if has_deepseek_key():
         out.append(("DeepSeek", _model("DEEPSEEK_MODEL", "deepseek-chat")))
     if has_openai_key():
@@ -143,6 +191,29 @@ def active_brains():
     if has_anthropic_key():
         out.append(("Anthropic", _model("ANTHROPIC_MODEL", "claude-3-5-haiku-20241022")))
     return out
+
+
+def brain_status_list():
+    """Saare brains (keyed + Pollinations) /brain display ke liye:
+    [(name, model, active, note), ...]. Pollinations hamesha active
+    hai (koi key nahi chahiye) — free fallback ke roop me."""
+    keyed = dict(active_brains())
+    rows = [
+        ("Gemini", MODEL, "Gemini" in keyed, "FREE key (AI Studio)"),
+        ("Groq", _model("GROQ_MODEL", "openai/gpt-oss-120b"),
+         "Groq" in keyed, "FREE key, no card — 30/min, 1,000/day"),
+        ("OpenRouter", _model("OPENROUTER_MODEL", "openrouter/free"),
+         "OpenRouter" in keyed, "FREE key, no card — 20/min, 50/day"),
+        ("Pollinations", "openai-fast",
+         True, "FREE, no key — 1 req/45 sec, 100/day, best-effort"),
+        ("DeepSeek", _model("DEEPSEEK_MODEL", "deepseek-chat"),
+         "DeepSeek" in keyed, "PAID key"),
+        ("OpenAI", _model("OPENAI_MODEL", "gpt-4o-mini"),
+         "OpenAI" in keyed, "PAID key"),
+        ("Anthropic", _model("ANTHROPIC_MODEL", "claude-3-5-haiku-20241022"),
+         "Anthropic" in keyed, "PAID key"),
+    ]
+    return rows
 
 
 # --- Low-level HTTP (stdlib only) ---
@@ -192,8 +263,15 @@ def _call_gemini_raw(prompt, timeout=25):
         return None
 
 
-def _call_chat_api(url, key, model, system, user, timeout=25):
-    """OpenAI-compatible chat API — DeepSeek aur OpenAI dono ke liye."""
+def _call_chat_api(url, key, model, system, user, timeout=25, extra_headers=None):
+    """OpenAI-compatible chat API — DeepSeek, OpenAI, Groq, OpenRouter
+    sab ke liye. extra_headers: jaise OpenRouter ko HTTP-Referer chahiye."""
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + key,
+    }
+    if extra_headers:
+        headers.update(extra_headers)
     try:
         data = _post_json(
             url,
@@ -205,10 +283,30 @@ def _call_chat_api(url, key, model, system, user, timeout=25):
                 ],
                 "temperature": 0.7,
             },
+            headers,
+            timeout,
+        )
+        return _extract_chat_text(data)
+    except Exception:
+        return None
+
+
+def _call_pollinations(system, user, timeout=35):
+    """Pollinations text — bina key ke, OpenAI-compatible endpoint.
+    Free limits: 1 req/45 sec per IP, max 100 replies/day, replies
+    ~1,500 tokens. 402 (limit) ya koi bhi error par None."""
+    try:
+        data = _post_json(
+            POLLINATIONS_API_URL,
             {
-                "Content-Type": "application/json",
-                "Authorization": "Bearer " + key,
+                "model": "openai",
+                "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user},
+                ],
+                "temperature": 0.7,
             },
+            {"Content-Type": "application/json"},
             timeout,
         )
         return _extract_chat_text(data)
@@ -250,6 +348,44 @@ def answer_with_gemini(user_text, skill=None, kb_summary=""):
     return _call_gemini_raw(build_prompt(user_text, skill, kb_summary))
 
 
+def answer_with_groq(user_text, skill=None, kb_summary=""):
+    """Groq free brain — key na ho to None."""
+    if not has_groq_key():
+        return None
+    system, user = build_chat_messages(user_text, skill, kb_summary)
+    return _call_chat_api(
+        GROQ_API_URL,
+        os.environ.get("GROQ_API_KEY", "").strip(),
+        _model("GROQ_MODEL", "openai/gpt-oss-120b"),
+        system,
+        user,
+    )
+
+
+def answer_with_openrouter(user_text, skill=None, kb_summary=""):
+    """OpenRouter free models — key na ho to None."""
+    if not has_openrouter_key():
+        return None
+    system, user = build_chat_messages(user_text, skill, kb_summary)
+    return _call_chat_api(
+        OPENROUTER_API_URL,
+        os.environ.get("OPENROUTER_API_KEY", "").strip(),
+        _model("OPENROUTER_MODEL", "openrouter/free"),
+        system,
+        user,
+        extra_headers={
+            "HTTP-Referer": "https://ram-assistant-bot.onrender.com/",
+            "X-Title": "Ram Assistant Bot",
+        },
+    )
+
+
+def answer_with_pollinations(user_text, skill=None, kb_summary=""):
+    """Pollinations text — bina key ke, last-resort fallback."""
+    system, user = build_chat_messages(user_text, skill, kb_summary)
+    return _call_pollinations(system, user)
+
+
 def answer_with_deepseek(user_text, skill=None, kb_summary=""):
     if not has_deepseek_key():
         return None
@@ -288,13 +424,36 @@ def answer_with_anthropic(user_text, skill=None, kb_summary=""):
     )
 
 
-def answer(user_text, skill=None, kb_summary=""):
-    """Multi-brain: Gemini -> DeepSeek -> OpenAI -> Anthropic.
-    Pehla working brain jeetta hai; sab fail hon to None."""
-    system, user = build_chat_messages(user_text, skill, kb_summary)
+def _try_keyed_brains(system, user):
+    """Keyed brains, order me — pehla working jawab jeetta hai.
+    Order: Gemini -> Groq -> OpenRouter -> DeepSeek -> OpenAI -> Anthropic."""
     text = _call_gemini_raw(system + "\n\n" + user)
     if text:
         return text
+    if has_groq_key():
+        text = _call_chat_api(
+            GROQ_API_URL,
+            os.environ.get("GROQ_API_KEY", "").strip(),
+            _model("GROQ_MODEL", "openai/gpt-oss-120b"),
+            system,
+            user,
+        )
+        if text:
+            return text
+    if has_openrouter_key():
+        text = _call_chat_api(
+            OPENROUTER_API_URL,
+            os.environ.get("OPENROUTER_API_KEY", "").strip(),
+            _model("OPENROUTER_MODEL", "openrouter/free"),
+            system,
+            user,
+            extra_headers={
+                "HTTP-Referer": "https://ram-assistant-bot.onrender.com/",
+                "X-Title": "Ram Assistant Bot",
+            },
+        )
+        if text:
+            return text
     if has_deepseek_key():
         text = _call_chat_api(
             DEEPSEEK_API_URL,
@@ -327,43 +486,30 @@ def answer(user_text, skill=None, kb_summary=""):
     return None
 
 
+def answer(user_text, skill=None, kb_summary=""):
+    """Multi-brain: Gemini -> Groq -> OpenRouter -> Pollinations ->
+    DeepSeek -> OpenAI -> Anthropic. Pehla working brain jeetta hai;
+    sab fail hon to None. (Hugging Face ko brain ke roop me wire NAHI
+    kiya — uska free inference credit Oct/Nov 2026 se band hai.)"""
+    system, user = build_chat_messages(user_text, skill, kb_summary)
+    text = _try_keyed_brains(system, user)
+    if text:
+        return text
+    return _call_pollinations(system, user)
+
+
 def answer_raw(prompt, system=None):
-    """Custom prompt (jaise /code, /video ke liye) — multi-brain order
-    me try karo. system na do to default assistant system use hota hai."""
+    """Custom prompt (jaise /code, /video, /pdf, /app ke liye) —
+    keyed brains order me, phir Pollinations fallback.
+    system na do to default assistant system use hota hai.
+    NOTE: /code aur /video jaise lambe kaam ke liye bot.py pehle
+    has_any_brain() check karta hai — Pollinations (1500-token cap)
+    wahan kaafi nahi, isliye answer_raw yahan sirf fallback hai."""
     system = system or (
         "Tum Ram Mahadev ke personal assistant ho. "
         "Hinglish me jawab do, seedha aur kaam ka."
     )
-    text = _call_gemini_raw(system + "\n\n" + prompt)
+    text = _try_keyed_brains(system, prompt)
     if text:
         return text
-    if has_deepseek_key():
-        text = _call_chat_api(
-            DEEPSEEK_API_URL,
-            os.environ.get("DEEPSEEK_API_KEY", "").strip(),
-            _model("DEEPSEEK_MODEL", "deepseek-chat"),
-            system,
-            prompt,
-        )
-        if text:
-            return text
-    if has_openai_key():
-        text = _call_chat_api(
-            OPENAI_API_URL,
-            os.environ.get("OPENAI_API_KEY", "").strip(),
-            _model("OPENAI_MODEL", "gpt-4o-mini"),
-            system,
-            prompt,
-        )
-        if text:
-            return text
-    if has_anthropic_key():
-        text = _call_anthropic(
-            os.environ.get("ANTHROPIC_API_KEY", "").strip(),
-            _model("ANTHROPIC_MODEL", "claude-3-5-haiku-20241022"),
-            system,
-            prompt,
-        )
-        if text:
-            return text
-    return None
+    return _call_pollinations(system, prompt)

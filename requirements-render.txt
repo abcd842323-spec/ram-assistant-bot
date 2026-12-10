@@ -1,3 +1,4 @@
 python-telegram-bot==21.*
 Flask==3.*
 gunicorn==22.*
+fpdf2==2.*

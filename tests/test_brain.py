@@ -9,7 +9,8 @@ import pytest
 
 import brain as brain_mod
 
-BRAIN_KEYS = ["GEMINI_API_KEY", "DEEPSEEK_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"]
+BRAIN_KEYS = ["GEMINI_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY",
+              "DEEPSEEK_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"]
 
 
 @pytest.fixture(autouse=True)
@@ -52,6 +53,20 @@ def make_urlopen(calls, fail_hosts=(), payloads=None):
             return FakeResp(payloads.get("deepseek", {
                 "choices": [{"message": {"content": "deepseek jawab"}}]
             }))
+        # NOTE: Groq ka URL ".../openai/v1/..." hota hai — isliye "groq"
+        # check "openai" check se PEHLE aana chahiye.
+        if "groq" in url:
+            return FakeResp(payloads.get("groq", {
+                "choices": [{"message": {"content": "groq jawab"}}]
+            }))
+        if "openrouter" in url:
+            return FakeResp(payloads.get("openrouter", {
+                "choices": [{"message": {"content": "openrouter jawab"}}]
+            }))
+        if "pollinations" in url:
+            return FakeResp(payloads.get("pollinations", {
+                "choices": [{"message": {"content": "pollinations jawab"}}]
+            }))
         if "openai" in url:
             return FakeResp(payloads.get("openai", {
                 "choices": [{"message": {"content": "openai jawab"}}]
@@ -68,10 +83,17 @@ def make_urlopen(calls, fail_hosts=(), payloads=None):
 # --- key checks + active brains ---
 
 
-def test_no_brains_without_keys():
+def test_no_brains_without_keys(monkeypatch):
+    # Pollinations bina key ka live fallback hai — use mock karo taaki
+    # test deterministic rahe (network par depend na kare).
+    monkeypatch.setattr(brain_mod, "_call_pollinations", lambda *a, **k: None)
     assert brain_mod.active_brains() == []
     assert brain_mod.has_any_brain() is False
     assert brain_mod.answer("hello") is None
+    # Pollinations key ke bina bhi fallback ke roop me ON rehta hai.
+    assert brain_mod.has_pollinations() is True
+    rows = dict((n, active) for n, _m, active, _note in brain_mod.brain_status_list())
+    assert rows["Pollinations"] is True
 
 
 def test_active_brains_order(monkeypatch):
@@ -79,8 +101,10 @@ def test_active_brains_order(monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "o")
     monkeypatch.setenv("DEEPSEEK_API_KEY", "d")
     monkeypatch.setenv("GEMINI_API_KEY", "g")
+    monkeypatch.setenv("GROQ_API_KEY", "gr")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "or")
     names = [n for n, _ in brain_mod.active_brains()]
-    assert names == ["Gemini", "DeepSeek", "OpenAI", "Anthropic"]
+    assert names == ["Gemini", "Groq", "OpenRouter", "DeepSeek", "OpenAI", "Anthropic"]
     assert brain_mod.has_any_brain() is True
 
 
@@ -124,6 +148,8 @@ def test_answer_falls_back_to_deepseek(monkeypatch):
 
 def test_answer_falls_through_all_brains(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "g")
+    monkeypatch.setenv("GROQ_API_KEY", "gr")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "or")
     monkeypatch.setenv("DEEPSEEK_API_KEY", "d")
     monkeypatch.setenv("OPENAI_API_KEY", "o")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "a")
@@ -132,11 +158,46 @@ def test_answer_falls_through_all_brains(monkeypatch):
         "urllib.request.urlopen",
         make_urlopen(
             calls,
-            fail_hosts=("generativelanguage", "deepseek", "openai"),
+            fail_hosts=("generativelanguage", "groq", "openrouter", "deepseek", "openai"),
         ),
     )
     assert brain_mod.answer("hello") == "anthropic jawab"
-    assert len(calls) == 4
+    assert len(calls) == 6
+
+
+def test_answer_falls_back_to_groq(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "g")
+    monkeypatch.setenv("GROQ_API_KEY", "gr")
+    calls = []
+    monkeypatch.setattr(
+        "urllib.request.urlopen",
+        make_urlopen(calls, fail_hosts=("generativelanguage",)),
+    )
+    assert brain_mod.answer("hello") == "groq jawab"
+    assert len(calls) == 2
+    assert "groq" in calls[1]
+
+
+def test_answer_falls_back_to_openrouter(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "g")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "or")
+    calls = []
+    monkeypatch.setattr(
+        "urllib.request.urlopen",
+        make_urlopen(calls, fail_hosts=("generativelanguage",)),
+    )
+    assert brain_mod.answer("hello") == "openrouter jawab"
+    assert len(calls) == 2
+    assert "openrouter" in calls[1]
+
+
+def test_answer_falls_back_to_pollinations_no_keys(monkeypatch):
+    """Koi key na ho to bhi Pollinations (bina key ke) jawab deta hai."""
+    calls = []
+    monkeypatch.setattr("urllib.request.urlopen", make_urlopen(calls))
+    assert brain_mod.answer("hello") == "pollinations jawab"
+    assert len(calls) == 1
+    assert "pollinations" in calls[0]
 
 
 def test_answer_none_when_all_fail(monkeypatch):
@@ -145,9 +206,10 @@ def test_answer_none_when_all_fail(monkeypatch):
     calls = []
     monkeypatch.setattr(
         "urllib.request.urlopen",
-        make_urlopen(calls, fail_hosts=("generativelanguage", "openai")),
+        make_urlopen(calls, fail_hosts=("generativelanguage", "openai", "pollinations")),
     )
     assert brain_mod.answer("hello") is None
+    assert len(calls) == 3
 
 
 # --- per-brain functions ---
@@ -216,3 +278,69 @@ def test_build_chat_messages():
     assert "mera sawal" in user
     assert "test-skill" in user
     assert "status: ok" in user
+
+
+# --- v3: Groq / OpenRouter / Pollinations ---
+
+
+def test_answer_with_groq_no_key():
+    assert brain_mod.answer_with_groq("hello") is None
+    assert brain_mod.has_groq_key() is False
+
+
+def test_answer_with_groq(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "gr")
+    calls = []
+    monkeypatch.setattr("urllib.request.urlopen", make_urlopen(calls))
+    assert brain_mod.answer_with_groq("hello") == "groq jawab"
+    assert "groq" in calls[0]
+    assert brain_mod.has_groq_key() is True
+
+
+def test_answer_with_openrouter_no_key():
+    assert brain_mod.answer_with_openrouter("hello") is None
+    assert brain_mod.has_openrouter_key() is False
+
+
+def test_answer_with_openrouter(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "or")
+    calls = []
+    monkeypatch.setattr("urllib.request.urlopen", make_urlopen(calls))
+    assert brain_mod.answer_with_openrouter("hello") == "openrouter jawab"
+    assert "openrouter" in calls[0]
+    assert brain_mod.has_openrouter_key() is True
+
+
+def test_answer_with_pollinations_no_key_needed(monkeypatch):
+    """Pollinations ko koi key nahi chahiye — hamesha available."""
+    calls = []
+    monkeypatch.setattr("urllib.request.urlopen", make_urlopen(calls))
+    assert brain_mod.answer_with_pollinations("hello") == "pollinations jawab"
+    assert "pollinations" in calls[0]
+    assert brain_mod.has_pollinations() is True
+
+
+def test_brain_status_list(monkeypatch):
+    rows = brain_mod.brain_status_list()
+    names = [r[0] for r in rows]
+    assert names == ["Gemini", "Groq", "OpenRouter", "Pollinations",
+                     "DeepSeek", "OpenAI", "Anthropic"]
+    poll = [r for r in rows if r[0] == "Pollinations"][0]
+    assert poll[2] is True  # bina key ke bhi active
+    groq = [r for r in rows if r[0] == "Groq"][0]
+    assert groq[2] is False  # key nahi lagi
+    monkeypatch.setenv("GROQ_API_KEY", "gr")
+    groq = [r for r in brain_mod.brain_status_list() if r[0] == "Groq"][0]
+    assert groq[2] is True
+
+
+def test_answer_raw_falls_back_to_pollinations(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "g")
+    calls = []
+    monkeypatch.setattr(
+        "urllib.request.urlopen",
+        make_urlopen(calls, fail_hosts=("generativelanguage",)),
+    )
+    out = brain_mod.answer_raw("Write code for X")
+    assert out == "pollinations jawab"
+    assert len(calls) == 2

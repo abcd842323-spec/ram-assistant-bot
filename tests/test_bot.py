@@ -12,10 +12,11 @@ ALL_COMMANDS = [
     "/yaad", "/notes", "/remind", "/reminders", "/files",
     "/skills", "/skill", "/sikhao",
     "/mausam", "/wiki", "/calc", "/time", "/kholo",
-    "/brain", "/photo", "/code", "/video", "/github", "/render",
+    "/brain", "/photo", "/code", "/link", "/pdf", "/app", "/video", "/github", "/render",
 ]
 
-BRAIN_KEYS = ["GEMINI_API_KEY", "DEEPSEEK_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"]
+BRAIN_KEYS = ["GEMINI_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY",
+              "DEEPSEEK_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"]
 
 
 def clear_brain_keys(monkeypatch):
@@ -32,7 +33,9 @@ def test_madad_states_honest_limits():
     assert "phone ki app" in bot.MADAD_TEXT
     assert "Claude Code" in bot.MADAD_TEXT
     assert "video RENDER karna" in bot.MADAD_TEXT
-    assert "web browse karna" in bot.MADAD_TEXT
+    # v3: bot link padh sakta hai, par login-wall sites nahi — wahi likha hai.
+    assert "login wali sites kholna" in bot.MADAD_TEXT
+    assert "EXPERIMENTAL free video" in bot.MADAD_TEXT
 
 
 def test_help_mentions_madad():

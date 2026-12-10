@@ -5,6 +5,46 @@ Ram Mahadev ka personal assistant bot. Sirf Ram ko jawab deta hai
 Mobile aur computer — dono se Telegram par chalta hai. Ab mobile
 browser se bhi chat kar sakte ho — `/chat` page (PIN-protected) dekho.
 
+## Naya kya hai (10 Dec 2026 — v3 upgrade)
+
+- **🧠 FREE brains aur jud gaye** — Gemini (free, primary) ke saath ab
+  **Groq** (free key, no card — 30 req/min, 1,000 req/day, model
+  `openai/gpt-oss-120b`) aur **OpenRouter** (free key, no card — `:free`
+  models, 20 req/min, 50 req/day, model `openrouter/free`) bhi jud gaye.
+  **Pollinations text** (koi key nahi — 1 req/45 sec, 100/day) ab
+  last-resort fallback hai. Order: Gemini → Groq → OpenRouter →
+  Pollinations → DeepSeek → OpenAI → Anthropic. `/brain` se dekho
+  kaun sa ON hai. **Hugging Face Inference API ko brain ke roop me
+  wire NAHI kiya** — Oct/Nov 2026 se free accounts ko koi inference
+  credit nahi milta (calls HTTP 402 fail hote hain), isliye wo paid-only
+  hai. Groq/OpenRouter keys free hain (console.groq.com /
+  openrouter.ai/keys) — neeche "Keys" table dekho.
+- **🔗 Link intelligence — "link do, kaam karo"** — koi bhi message me
+  link bhejo, ya `/link <url> [sawal]` likho — bot page padh kar us par
+  jawab/summary deta hai (title + meta description + page text, max
+  ~8,000 chars, brain ko bhejta hai). YouTube link par page ka title/
+  description padhta hai (transcript nahi). Facebook share link login
+  wall par fail ho to Hinglish me seedha batata hai — kabhi crash nahi.
+- **📄 `/pdf <topic>`** — brain se structured PDF banao (headings +
+  bullets), bot real PDF file bhejta hai. PDF Roman-script
+  (Hinglish/English) me banta hai — Devanagari '?' ban jata hai
+  (fpdf2 core fonts sirf latin-1 hain).
+- **📱 `/app <idea>`** — brain se ek single-file HTML app banao (inline
+  CSS+JS, mobile-friendly), bot file bhejta hai. File ko browser me
+  kholo, app chal jayega. Max 400 lines.
+- **🎬 `/video` — EXPERIMENTAL free video try** — pehle wahi prep
+  (Manim script + voiceover + shot list) banti hai, phir bot ek REAL
+  free video try karta hai: Hugging Face ZeroGPU public Space
+  (Wan 2.2, Gradio API, no card). ⚠️ **Sachchai: free ZeroGPU quota
+  sirf ~5 min/day hai (free HF account + token), anonymous quota usse
+  bhi kam/shared hai — aksar khatam milti hai.** Video ban gaya to bot
+  yahin bhej dega (1-sec clip, 2-10 min lag sakte hain), nahi bana to
+  honest reason batayega aur prep files hi kaam aayengi. Flow/Veo/Kling
+  PAID hain — unhe wire nahi kiya. `HF_TOKEN` (free HF account token)
+  lagao to tumhari apni 5 min/day quota milti hai.
+- **🧠 `/brain` ab saare brains dikhata hai** — keyed brains ke saath
+  Pollinations (free, no key) bhi, aur har ek ki free limit.
+
 ## Naya kya hai (10 Dec 2026 — v2 upgrade)
 
 - **🧠 Multi-brain** — Gemini (free, primary) ke saath ab DeepSeek,
@@ -65,12 +105,18 @@ browser se bhi chat kar sakte ho — `/chat` page (PIN-protected) dekho.
   League, Truelancer, hotels — sab taza status.
 
 **Ye bot kya karta hai:**
-- 🧠 **Multi-brain chat** — Gemini (free) + DeepSeek / OpenAI /
+- 🧠 **Multi-brain chat** — Gemini (free) + Groq / OpenRouter (free,
+  no card) + Pollinations text (free, no key) + DeepSeek / OpenAI /
   Anthropic (paid, optional). `/brain` se status dekho.
+- 🔗 **Link intelligence** — link wala message ya `/link <url> [sawal]`
+  (page padh kar jawab/summary)
+- 📄 **PDF banao** — `/pdf <topic>` (brain se, file bhejta hai)
+- 📱 **HTML app banao** — `/app <idea>` (brain se, single-file, file bhejta hai)
 - 🖼️ **AI photo** — `/photo <prompt>` (Pollinations, free, koi key nahi)
 - 💻 **Code likhna** — `/code <task>` (brain se, file bhejta hai)
-- 🎬 **Video prep** — `/video <topic>` (Manim script + voiceover +
-  shot list; render PC par hota hai, server par nahi)
+- 🎬 **Video prep + experimental free video** — `/video <topic>` (Manim
+  script + voiceover + shot list; phir HF ZeroGPU se 1-sec clip try —
+  quota khatam ho to sirf prep milti hai)
 - 🐙 **GitHub** — `/github repos` (GITHUB_PAT chahiye)
 - ☁️ **Render** — `/render status` (RENDER_API_KEY chahiye)
 - 📱 **Mobile web chat** — `/chat` page (CHAT_PIN chahiye)
@@ -128,15 +174,17 @@ skill dekho. Skill turant live hoti hai — restart nahi chahiye.
 |---|---|
 | `bot.py` | Saare handlers — polling se bhi chal sakta hai (local/PC) |
 | `render_app.py` | Flask webhook app + mobile web chat `/chat` — Render par ye chalta hai |
-| `tools.py` | Built-in tools — mausam, wiki, calc, time, kholo, photo (sirf stdlib) |
-| `brain.py` | Multi-brain — Gemini (free) + DeepSeek/OpenAI/Anthropic (paid, optional) |
+| `tools.py` | Built-in tools — mausam, wiki, calc, time, kholo, photo, **link intelligence** (page fetch + HTML strip) (sirf stdlib) |
+| `brain.py` | Multi-brain — Gemini (free) + **Groq/OpenRouter (free, no card) + Pollinations text (no key, fallback)** + DeepSeek/OpenAI/Anthropic (paid, optional) |
+| `pdfgen.py` | PDF generator — brain ke structured text se real PDF (fpdf2) |
+| `video_gen.py` | **EXPERIMENTAL** free video — HF ZeroGPU public Space, Gradio API (quota-limited) |
 | `integrations.py` | GitHub + Render API (keys na hon to enable steps batata hai) |
 | `tests/` | Tests — `bash tests/run_tests.sh` se chalao |
 | `skillkit.py` | Skills load/match/teach karne ka code |
 | `health.py` | Local health page — 127.0.0.1:8000 (sirf PC mode) |
 | `skills/` | Seekhi hui skills — har ek `SKILL.md` file |
 | `requirements.txt` | Local run ke liye (sirf python-telegram-bot) |
-| `requirements-render.txt` | Render ke liye (PTB + Flask + gunicorn) |
+| `requirements-render.txt` | Render ke liye (PTB + Flask + gunicorn + **fpdf2**) |
 | `render.yaml` | Render Web Service config (build + start command) |
 | `Procfile` | Backup — Render/Heroku style start command |
 | `.env.example` | Token/key ka format (copy karke `.env` banao) |
@@ -194,12 +242,21 @@ skill dekho. Skill turant live hoti hai — restart nahi chahiye.
 | Env var | Kaam | Kahan se milegi | Paise? |
 |---|---|---|---|
 | `GEMINI_API_KEY` | Brain (primary) | aistudio.google.com → Get API key | FREE |
-| `DEEPSEEK_API_KEY` | Brain 2 | platform.deepseek.com → API Keys | PAID (cheap) |
-| `OPENAI_API_KEY` | Brain 3 | platform.openai.com/api-keys | PAID |
-| `ANTHROPIC_API_KEY` | Brain 4 | console.anthropic.com → API Keys | PAID |
+| `GROQ_API_KEY` | Brain 2 | console.groq.com → API Keys | FREE, no card (30/min, 1,000/day) |
+| `OPENROUTER_API_KEY` | Brain 3 | openrouter.ai/keys | FREE, no card (:free models, 20/min, 50/day) |
+| `HF_TOKEN` | Experimental free video ki apni quota | huggingface.co/settings/tokens (free account) | FREE, no card (~5 min/day ZeroGPU) |
+| `DEEPSEEK_API_KEY` | Brain | platform.deepseek.com → API Keys | PAID (cheap) |
+| `OPENAI_API_KEY` | Brain | platform.openai.com/api-keys | PAID |
+| `ANTHROPIC_API_KEY` | Brain | console.anthropic.com → API Keys | PAID |
 | `GITHUB_PAT` | `/github repos` | github.com/settings/tokens → Generate new token (classic), `repo` scope | FREE |
 | `RENDER_API_KEY` | `/render status` | dashboard.render.com → Account Settings → API Keys | FREE |
 | `CHAT_PIN` | Mobile web chat `/chat` | Khud koi 4-8 digit PIN socho — koi account nahi chahiye | FREE |
+
+**Pollinations text ko koi key nahi chahiye** — wo bina key ke brain
+fallback hai (1 req/45 sec, 100/day, best-effort). **Hugging Face
+Inference API ko brain ke roop me wire NAHI kiya** — Oct/Nov 2026 se
+free accounts ko koi inference credit nahi milta (HTTP 402), isliye
+wo paid-only hai.
 
 **Paid keys kharidna ya nahi, sirf Ram ka faisla hai.** Bot kabhi khud
 account ya key nahi banata. Koi key na ho to wo feature "kaise enable
@@ -226,12 +283,23 @@ likho, kisi ko mat bhejo**.
   "YouTube kholo" bolne par bot link dega, app khud nahi kholega —
   ye Telegram ki limit hai, bot ki nahi.
 - **Video render nahi kar sakta** — Render (free server) par Manim /
-  FFmpeg render nahi hota. `/video` sirf script + voiceover + shot
-  list banata hai; asli render PC par Claude Code + Manim se hota hai.
+  FFmpeg render nahi hota. `/video` pehle script + voiceover + shot
+  list banata hai, phir ek EXPERIMENTAL free video try karta hai
+  (Hugging Face ZeroGPU public Space — free quota sirf ~5 min/day,
+  anonymous quota usse bhi kam/shared; aksar khatam milti hai). Video
+  ban gaya to 1-sec clip bhej dega, nahi bana to honest reason batayega.
+  Flow/Veo/Kling PAID hain — wire nahi kiye. Asli render PC par
+  Claude Code + Manim se hota hai.
+- **Link padh sakta hai, par login-wall nahi** — `/link` aur link wale
+  message par bot page ka text padh kar jawab deta hai (YouTube ka
+  title/description bhi). Facebook/Instagram ke login-wall links,
+  JS-only pages aur PDF/image links nahi padh pata — seedha batayega.
+- **PDF sirf Roman-script me** — `/pdf` Devanagari '?' bana deta hai
+  (fpdf2 core fonts latin-1 only). Hinglish/English PDF sahi banta hai.
 - **Web browse nahi kar sakta jaise Muse karta hai** — bot sirf
-  fixed free APIs (mausam, Wikipedia, Pollinations) use karta hai.
-  Koi bhi site khol kar padhna, form bharna ya search karna uske bas
-  ki baat nahi.
+  fixed free APIs (mausam, Wikipedia, Pollinations) aur `/link` se
+  diye gaye page ko padh sakta hai. Khud search karna, form bharna ya
+  koi bhi site khol kar padhna uske bas ki baat nahi.
 - **PC band = bot band** (PC wale tareeke me). 24x7 ke liye Render use karo.
 - **Free Render idle par so jata hai** — ~15 min baad pehla reply
   ~50 sec late ho sakta hai. Uske baad normal chalega.
@@ -266,8 +334,10 @@ LOCAL_HEALTH=1 python3 bot.py --local
 ## Tests — `bash tests/run_tests.sh`
 
 Tests (pytest) — calculator, mausam, wiki, time, kholo, photo,
-multi-brain (Gemini/DeepSeek/OpenAI/Anthropic, mocked), /code aur
-/video (mocked brain), GitHub/Render integrations (mocked + key-off),
+multi-brain (Gemini/Groq/OpenRouter/Pollinations/DeepSeek/OpenAI/
+Anthropic, mocked), /code, /link, /pdf, /app aur /video (mocked brain),
+experimental free video (mocked Gradio join/SSE/download + quota error),
+GitHub/Render integrations (mocked + key-off),
 mobile web chat `/chat` (PIN + rate limit), /madad text, fallback
 message (koi brain ON na ho), handler wiring, skillkit regression
 (3 seed skills), Render health endpoint. Live API tests (Open-Meteo,

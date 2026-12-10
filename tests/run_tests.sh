@@ -9,7 +9,9 @@ VENV="${RAM_BOT_TEST_VENV:-/tmp/ram-bot-test-venv}"
 if [ ! -x "$VENV/bin/python" ]; then
   echo "Test venv bana raha hun: $VENV"
   python3 -m venv "$VENV"
-  "$VENV/bin/pip" install -q -r requirements-render.txt pytest
 fi
+# Deps har run par sync karo — requirements badle to venv peeche na rahe
+# (pip -q already-satisfied hone par kuch nahi karta, isliye fast hai).
+"$VENV/bin/pip" install -q -r requirements-render.txt pytest
 
 STORE_BACKEND=local "$VENV/bin/python" -m pytest tests/ -v "$@"
