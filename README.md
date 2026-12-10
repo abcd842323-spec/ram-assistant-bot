@@ -5,6 +5,13 @@ Ram Mahadev ka personal assistant bot. Sirf Ram ko jawab deta hai
 Mobile aur computer — dono se Telegram par chalta hai. Ab mobile
 browser se bhi chat kar sakte ho — `/chat` page (PIN-protected) dekho.
 
+## Naya kya hai (10 Dec 2026 — v4.5: 4 nayi skills, reels #70, #71, #74, #75 se)
+
+- **🎁 4 nayi skills** — 10 Dec ke verified reel batch (#70, #71, #74, #75) se sikhayi gayi (41 + 4 = 45 total). Hinglish me, har ek me free-vs-paid sachchai ke saath:
+  - **Multi-brain / Git:** `litellm-multi-brain-router` (ek OpenAI-format gateway se 100+ LLMs — routing, fallback, spend tracking; paid models free nahi hote, sirf access ek jagah aata hai), `git-rescue` (stash, reset vs revert, rebase vs merge, cherry-pick, bisect — exact commands ke saath).
+  - **Repo / coding:** `gitingest` (public GitHub repo → ek AI-readable digest, gitingest.com URL swap ya CLI; bade repo ke liye Exclude box; development Aug 2025 se thanda hai, service abhi chal rahi hai), `freebuff-free-coding-agent` (free ad-funded coding agent — Desktop, CLI, browser builder + free hosting; free tier 30 hours/day, data-for-training caveat).
+  - **Nahi sikhaya:** #69/#72 (deleted reels, kuch sikhane layak nahi), #73 (FreeLLMAPI + OmniRoute pehle se sikhaye hue — v4.2/v4.3), #76 (bug-bounty demo, dual-use — bot exploitation nahi sikhata), koi SCAM item nahi.
+
 ## Naya kya hai (10 Dec 2026 — v4.4: 3 nayi skills, reels #66–68 se)
 
 - **🎁 3 nayi skills** — 10 Dec ke verified reel batch (#66–68) se sikhayi gayi (38 + 3 = 41 total). Hinglish me, har ek me free-vs-paid sachchai ke saath:
