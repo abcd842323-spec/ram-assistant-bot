@@ -5,6 +5,10 @@ Ram Mahadev ka personal assistant bot. Sirf Ram ko jawab deta hai
 Mobile aur computer — dono se Telegram par chalta hai. Ab mobile
 browser se bhi chat kar sakte ho — `/chat` page (PIN-protected) dekho.
 
+## Naya kya hai (10 Dec 2026 — v4.1: Claude Explore skill)
+
+- **🔍 `claude-explore` skill** — Claude Explore (9 Dec 2026 beta, claude.ai/explore) ka guide: public apps gallery browse karo, "Make your own" se private copy banao, seedhe shabdon me changes bolo — bina coding ke. Caveats ke saath: apni copy ke liye Claude account chahiye, public username Ultra (paid) perk hai, aur ye bot khud is tarah app nahi bana sakta — sirf rasta samjha sakta hai. (23 + 1 = 24 total skills)
+
 ## Naya kya hai (10 Dec 2026 — v4: 20 nayi skills)
 
 - **🎓 20 nayi skills** — 10 Dec ke verified reel batch se sikhayi gayi (3 seed + 20 = 23 total). Hinglish me, har ek me free-vs-paid sachchai ke saath:
