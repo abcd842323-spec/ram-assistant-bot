@@ -5,6 +5,13 @@ Ram Mahadev ka personal assistant bot. Sirf Ram ko jawab deta hai
 Mobile aur computer — dono se Telegram par chalta hai. Ab mobile
 browser se bhi chat kar sakte ho — `/chat` page (PIN-protected) dekho.
 
+## Naya kya hai (10 Dec 2026 — v4.4: 3 nayi skills, reels #66–68 se)
+
+- **🎁 3 nayi skills** — 10 Dec ke verified reel batch (#66–68) se sikhayi gayi (38 + 3 = 41 total). Hinglish me, har ek me free-vs-paid sachchai ke saath:
+  - **Research/design:** `crawl4ai` (free Python crawler — public page → clean Markdown/JSON, robots.txt ka samman karo), `astryx-design-system` (Meta ka open-source design system, 150+ components, beta, React 19+ chahiye).
+  - **Free alternatives:** `free-software-replacements` (9 verified open-source repos — OpenSEO blog keywords/rank ke liye, VoiceStudio free local voiceovers ke liye, OpenWhisper Claude Code me bol kar prompt likhne ke liye; caveats: OpenSEO data DataForSEO key mangta hai ~$0.02/check, Open-Higgsfield generation provider keys se bill hota hai, VoiceStudio default weights non-commercial).
+  - **Nahi sikhaya:** #65 Claude Red (offensive security, dual-use — bot pentesting nahi sikhata), koi SCAM item nahi.
+
 ## Naya kya hai (10 Dec 2026 — v4.3: 12 nayi skills, reels #59–63 se)
 
 - **🎁 12 nayi skills** — 10 Dec ke verified reel batch (#59–63) se sikhayi gayi (26 + 12 = 38 total). Hinglish me, har ek me free-vs-paid sachchai ke saath:
