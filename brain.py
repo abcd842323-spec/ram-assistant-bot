@@ -60,7 +60,7 @@ import urllib.error
 import urllib.request
 
 # --- Gemini (primary, free) ---
-MODEL = "gemini-2.0-flash"
+MODEL = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-3.6-flash"
 _API_URL = (
     "https://generativelanguage.googleapis.com/v1beta/models/"
     f"{MODEL}:generateContent"
@@ -220,7 +220,7 @@ def active_brains():
     if has_openrouter_key():
         out.append(("OpenRouter", _model("OPENROUTER_MODEL", "openrouter/free")))
     if has_litellm():
-        out.append(("LiteLLM", _model("LITELLM_MODEL", "gemini/gemini-2.0-flash")))
+        out.append(("LiteLLM", _model("LITELLM_MODEL", "gemini/gemini-3.6-flash")))
     if has_deepseek_key():
         out.append(("DeepSeek", _model("DEEPSEEK_MODEL", "deepseek-chat")))
     if has_openai_key():
@@ -241,7 +241,7 @@ def brain_status_list():
          "Groq" in keyed, "FREE key, no card — 30/min, 1,000/day"),
         ("OpenRouter", _model("OPENROUTER_MODEL", "openrouter/free"),
          "OpenRouter" in keyed, "FREE key, no card — 20/min, 50/day"),
-        ("LiteLLM", _model("LITELLM_MODEL", "gemini/gemini-2.0-flash"),
+        ("LiteLLM", _model("LITELLM_MODEL", "gemini/gemini-3.6-flash"),
          "LiteLLM" in keyed,
          "OPTIONAL self-hosted proxy — set LITELLM_BASE_URL; free/paid proxy ke peeche wale model par depend karta hai"),
         ("Pollinations", "openai-fast",
@@ -430,7 +430,7 @@ def answer_with_litellm(user_text, skill=None, kb_summary=""):
     return _call_chat_api(
         litellm_url(),
         key,
-        _model("LITELLM_MODEL", "gemini/gemini-2.0-flash"),
+        _model("LITELLM_MODEL", "gemini/gemini-3.6-flash"),
         system,
         user,
     )
@@ -515,7 +515,7 @@ def _try_keyed_brains(system, user):
         text = _call_chat_api(
             litellm_url(),
             os.environ.get("LITELLM_API_KEY", "").strip(),
-            _model("LITELLM_MODEL", "gemini/gemini-2.0-flash"),
+            _model("LITELLM_MODEL", "gemini/gemini-3.6-flash"),
             system,
             user,
         )
