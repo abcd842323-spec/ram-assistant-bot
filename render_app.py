@@ -361,6 +361,20 @@ social media — aapke business ka saara online kaam, ek hi jagah.</p>
 <p>Website/service taiyaar karke di jayegi. Pasand na aaye to sudhaar bhi hoga.</p></div></div>
 </div>
 
+
+<h2>Sab kuch <span class="gold">ek jagah</span></h2>
+<p class="h2sub">Free tools use karo, product dekho, channel se judo — sab yahin milega.</p>
+<div class="list">
+<a class="item" style="text-decoration:none" href="https://abcd842323-spec.github.io/" target="_blank" rel="noopener">🧮 <b>40+ Free Tools</b> — EMI, PPF, BMI, Image Compressor</a>
+<a class="item" style="text-decoration:none" href="https://payhip.com/GoodMorningKids" target="_blank" rel="noopener">🎁 <b>Kids Printable Packs</b> — ₹149 se, PDF turant</a>
+<a class="item" style="text-decoration:none" href="https://www.youtube.com/@StickmanWhatIf-b1e" target="_blank" rel="noopener">▶️ <b>Stickman What If</b> — roz naye science Shorts</a>
+<a class="item" style="text-decoration:none" href="https://www.youtube.com/@StickmanMindset-b1e" target="_blank" rel="noopener">🧠 <b>Stickman Mindset</b> — psychology videos</a>
+<a class="item" style="text-decoration:none" href="https://goodmorningkidsrhymes.blogspot.com/" target="_blank" rel="noopener">📝 <b>Blog</b> — tools, packs aur jaankari</a>
+<a class="item" style="text-decoration:none" href="https://abcd842323-spec.github.io/good-morning-kids-agency-join/" target="_blank" rel="noopener">🤝 <b>Creator Agency</b> — brand deals ke liye judo</a>
+<a class="item" style="text-decoration:none" href="https://abcd842323-spec.github.io/pet-tree-cape/" target="_blank" rel="noopener">🎄 <b>Pet Christmas Cape</b> — $24.99, US delivery</a>
+<a class="item" style="text-decoration:none" href="https://wa.me/918543083014" target="_blank" rel="noopener">💬 <b>WhatsApp</b> — seedha baat karo</a>
+</div>
+
 <div class="try">
 <p>👇 Chat kholo aur ye likhkar dekho:</p>
 <span class="chip">Website banwane ka charge?</span>
@@ -368,7 +382,7 @@ social media — aapke business ka saara online kaam, ek hi jagah.</p>
 <span class="chip">Invoice chahiye</span>
 </div>
 <p class="foot">Mahesh Kumar Digital Services · Robertsganj, Sonbhadra · WhatsApp +91 8543083014</p>
-<script src="/widget.js?v=3" defer></script>
+<script src="/widget.js?v=4" defer></script>
 </body></html>"""
 
 

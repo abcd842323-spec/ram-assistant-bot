@@ -307,7 +307,7 @@ def answer(message, history=None, page=""):
         return {
             "reply": (
                 f"Aapka invoice taiyaar hai 🧾 Invoice No. {inv['id']} — "
-                f"{BASE_URL}/invoice/{inv['id']} "
+                f"{BASE_URL}/invoice/{inv['token']} "
                 "Is link par invoice khulega, print/download bhi ho "
                 "jayega. Naam ke saath invoice chahiye to apna naam "
                 "aur number de dijiye."
@@ -441,17 +441,41 @@ def notify_gmail_lead(phone, message, page=""):
 
 
 # ---------------------------------------------------------------- invoice ---
+import base64
 import datetime
+import hashlib
+import hmac
+import json
 import secrets
 
 _INVOICES = {}
+
+
+def _invoice_secret():
+    # Render restart/redeploy par in-memory invoice mar jata tha (link 404).
+    # Isliye invoice ki jaankari signed token me link ke andar hi rehti hai;
+    # secret pehle se maujood env se aata hai, naya setup nahi chahiye.
+    return (
+        os.environ.get("INVOICE_SECRET", "").strip()
+        or os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+        or os.environ.get("CHAT_PIN", "").strip()
+        or "mahesh-kumar-invoice-dev"
+    ).encode()
+
+
+def _invoice_token(inv):
+    payload = base64.urlsafe_b64encode(
+        json.dumps(inv, ensure_ascii=False, separators=(",", ":")).encode()
+    ).decode().rstrip("=")
+    sig = hmac.new(_invoice_secret(), payload.encode(), hashlib.sha256).hexdigest()[:32]
+    return inv["id"] + "." + payload + "." + sig
 
 
 def create_invoice(item_name, amount_inr, customer_name="", customer_phone=""):
     """Professional invoice banao — link customer ko chat me milta hai,
     print/download ho sakta hai. Ram ko lead alert alag se jata hai."""
     inv_id = "MK-" + datetime.date.today().strftime("%Y%m%d") + "-" + secrets.token_hex(3).upper()
-    _INVOICES[inv_id] = {
+    inv = {
         "id": inv_id,
         "date": datetime.date.today().strftime("%d %B %Y"),
         "item": item_name,
@@ -459,11 +483,32 @@ def create_invoice(item_name, amount_inr, customer_name="", customer_phone=""):
         "customer_name": customer_name or "Customer",
         "customer_phone": customer_phone,
     }
-    return _INVOICES[inv_id]
+    _INVOICES[inv_id] = inv
+    return dict(inv, token=_invoice_token(inv))
 
 
 def get_invoice(inv_id):
-    return _INVOICES.get(inv_id)
+    if inv_id in _INVOICES:
+        return _INVOICES[inv_id]
+    # Signed token wala link: server restart ke baad bhi khulta hai,
+    # aur amount/naam badla jaye to signature match nahi hota.
+    parts = str(inv_id).split(".")
+    if len(parts) != 3:
+        return None
+    _readable_id, payload, sig = parts
+    expected = hmac.new(
+        _invoice_secret(), payload.encode(), hashlib.sha256
+    ).hexdigest()[:32]
+    if not hmac.compare_digest(sig, expected):
+        return None
+    try:
+        padded = payload + "=" * (-len(payload) % 4)
+        inv = json.loads(base64.urlsafe_b64decode(padded.encode()).decode())
+    except Exception:
+        return None
+    if not isinstance(inv, dict) or inv.get("id") != _readable_id:
+        return None
+    return inv
 
 
 def invoice_html(inv):

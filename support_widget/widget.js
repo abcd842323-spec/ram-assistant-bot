@@ -135,7 +135,13 @@
     "#gmk-form{display:flex;gap:8px;padding:10px;border-top:1px solid #f0e2d6;background:#fff}" +
     "#gmk-input{flex:1;border:1px solid #ddd;border-radius:999px;padding:10px 14px;font-size:14px;outline:none}" +
     "#gmk-send{border:0;background:#141c3d;color:#fff;border-radius:50%;width:42px;height:42px;font-size:17px;cursor:pointer;flex:none}" +
-    ".gmk-typing{color:#999;font-size:13px;padding:4px 2px}";
+    ".gmk-typing{color:#999;font-size:13px;padding:4px 2px}" +
+    "#gmk-label{position:fixed;right:88px;bottom:30px;z-index:99999;background:#0b1026;color:#f2c94c;font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;font-family:system-ui,sans-serif;animation:gmkbob 2s ease-in-out infinite}" +
+    "@keyframes gmkbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}" +
+    "#gmk-btn{animation:gmkpulse 2s infinite}" +
+    "@keyframes gmkpulse{0%{box-shadow:0 0 0 0 rgba(242,201,76,.55)}70%{box-shadow:0 0 0 16px rgba(242,201,76,0)}100%{box-shadow:0 0 0 0 rgba(242,201,76,0)}}" +
+    "#gmk-bubble{position:fixed;right:16px;bottom:92px;z-index:99999;width:min(270px,calc(100vw - 32px));background:#fff;color:#16213a;border-radius:16px;border-bottom-right-radius:4px;box-shadow:0 10px 32px rgba(0,0,0,.3);padding:14px 16px;font-family:system-ui,sans-serif;font-size:14.5px;line-height:1.5;display:none;cursor:pointer}" +
+    "#gmk-bubble b{color:#8a6408}";
   document.head.appendChild(css);
 
   var btn = document.createElement("button");
@@ -260,8 +266,26 @@
     if (e.key === "Enter") send(input.value);
   });
 
+  var label = document.createElement('div');
+  label.id = 'gmk-label';
+  label.textContent = '💬 Chat karein';
+  document.body.appendChild(label);
+  var bubble = document.createElement('div');
+  bubble.id = 'gmk-bubble';
+  bubble.innerHTML = '<b>Namaste! 🙏</b> Kuch poochna hai ya kaam karwana hai? ' +
+    'Yahan dabakar chat karein — price, product, sab jaankari milegi.';
+  document.body.appendChild(bubble);
+  setTimeout(function () {
+    if (box.style.display !== 'flex') bubble.style.display = 'block';
+  }, 2500);
+  setTimeout(function () { bubble.style.display = 'none'; }, 14000);
+  label.onclick = function () { btn.click(); };
+  bubble.onclick = function () { bubble.style.display = 'none'; btn.click(); };
+
   btn.onclick = function () {
     var open = box.style.display === "flex";
+    label.style.display = open ? 'block' : 'none';
+    bubble.style.display = 'none';
     box.style.display = open ? "none" : "flex";
     btn.innerHTML = open ? '<img src="https://ram-assistant-bot.onrender.com/widget-assets/avatar.png" alt="Support">' : "✕";
     btn.style.fontSize = open ? "" : "22px";
