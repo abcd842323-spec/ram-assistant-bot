@@ -287,17 +287,44 @@ def widget_js():
 _SUPPORT_DEMO_HTML = """<!DOCTYPE html>
 <html lang="hi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Good Morning Kids — Support Chat Demo</title>
-<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:24px;background:#fff7f0}
-h1{font-size:24px}code{background:#fff;border:1px solid #ffe1cc;padding:2px 6px;border-radius:6px}
-pre{background:#222;color:#eee;padding:14px;border-radius:10px;overflow-x:auto;font-size:13px}</style>
-</head><body>
-<h1>💬 Customer Support Bot — Demo</h1>
-<p>Neeche right corner me orange chat button hai — dabakar bot se baat karke dekho.
-Price, order, website service, free tools — kuch bhi poochho. Apna mobile number
-dogi/doge to Ram ko turant Telegram par lead mil jayegi.</p>
-<p>Apni kisi bhi website par lagane ke liye ye ek line <code>&lt;/body&gt;</code> se pehle daalo:</p>
-<pre>&lt;script src="https://ram-assistant-bot.onrender.com/widget.js" defer&gt;&lt;/script&gt;</pre>
+<title>Good Morning Kids — Support Chat</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:linear-gradient(160deg,#fff3e4,#ffe3c2 55%,#ffd9ae);color:#3a2408;min-height:100vh}
+.hero{max-width:720px;margin:0 auto;padding:44px 20px 10px;text-align:center}
+.hero img{width:150px;height:150px;border-radius:50%;background:#fff;box-shadow:0 10px 30px rgba(194,84,10,.35);border:5px solid #fff}
+h1{font-size:34px;margin:18px 0 6px;color:#8a3c00}
+.sub{font-size:17px;color:#7a4a12;margin:0 0 8px}
+.badge{display:inline-block;background:#25d366;color:#fff;font-weight:700;font-size:13px;padding:5px 14px;border-radius:999px}
+.cards{max-width:720px;margin:26px auto;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 6px 20px rgba(194,84,10,.15);text-align:left}
+.card .ic{font-size:30px}.card b{display:block;font-size:16px;margin:8px 0 4px;color:#8a3c00}
+.card p{margin:0;font-size:14px;color:#6b4a1e;line-height:1.5}
+.try{max-width:720px;margin:6px auto 30px;padding:0 16px;text-align:center}
+.try p{font-size:16px;color:#7a4a12}
+.chip{display:inline-block;background:#fff;border:2px solid #ffb37a;color:#c2540a;font-weight:600;border-radius:999px;padding:9px 16px;margin:4px;font-size:14px}
+.foot{text-align:center;padding:0 16px 110px;color:#9a6a30;font-size:13px}
+</style></head><body>
+<div class="hero">
+<img src="/widget-assets/avatar.png" alt="Good Morning Kids Support">
+<h1>Good Morning Kids</h1>
+<p class="sub">Namaste! Main aapki support dost hun — packs, free tools<br>ya website service, kuch bhi poochiye.</p>
+<span class="badge">🟢 Abhi online hun</span>
+</div>
+<div class="cards">
+<div class="card"><span class="ic">🎄</span><b>Christmas Activity Pack</b>
+<p>10 printable pages — coloring, tracing, counting, maze. Sirf ₹149.</p></div>
+<div class="card"><span class="ic">🧮</span><b>40+ Free Tools</b>
+<p>EMI, PPF, BMI calculator, Image Compressor — bilkul free, bina signup.</p></div>
+<div class="card"><span class="ic">🏪</span><b>Business Services</b>
+<p>Google profile ₹999 se, website combo ₹4,999 se — 4-5 din me taiyaar.</p></div>
+</div>
+<div class="try">
+<p>👇 Neeche right corner me meri photo dabao aur baat shuru karo.<br>Ye likhkar dekho:</p>
+<span class="chip">Christmas pack chahiye</span>
+<span class="chip">Order kaise karun?</span>
+<span class="chip">Website ka charge?</span>
+</div>
+<p class="foot">Good Morning Kids · Mahesh Kumar · WhatsApp +91 8543083014</p>
 <script src="/widget.js" defer></script>
 </body></html>"""
 
