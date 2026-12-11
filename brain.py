@@ -258,6 +258,18 @@ def brain_status_list():
 
 # --- Low-level HTTP (stdlib only) ---
 
+def _log_brain_error(name, exc):
+    """Brain call fail hone par wajah log karo (key kabhi log nahi hota)."""
+    try:
+        if isinstance(exc, urllib.error.HTTPError):
+            body = exc.read().decode("utf-8", "replace")[:300]
+            print(f"[brain] {name} HTTP {exc.code}: {body}", flush=True)
+        else:
+            print(f"[brain] {name} error: {type(exc).__name__}: {exc}", flush=True)
+    except Exception:
+        pass
+
+
 
 def _post_json(url, payload, headers, timeout=25):
     """POST JSON, JSON jawab parse karo. Koi bhi error par exception."""
@@ -299,7 +311,8 @@ def _call_gemini_raw(prompt, timeout=25):
             timeout,
         )
         return _extract_gemini_text(data)
-    except Exception:
+    except Exception as exc:
+        _log_brain_error("Gemini", exc)
         return None
 
 
@@ -327,7 +340,8 @@ def _call_chat_api(url, key, model, system, user, timeout=25, extra_headers=None
             timeout,
         )
         return _extract_chat_text(data)
-    except Exception:
+    except Exception as exc:
+        _log_brain_error("chat-api " + url.split("/")[2], exc)
         return None
 
 
@@ -350,7 +364,8 @@ def _call_pollinations(system, user, timeout=35):
             timeout,
         )
         return _extract_chat_text(data)
-    except Exception:
+    except Exception as exc:
+        _log_brain_error("Pollinations", exc)
         return None
 
 
