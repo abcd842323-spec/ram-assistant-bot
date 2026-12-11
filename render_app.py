@@ -280,7 +280,7 @@ def support_api():
 def widget_js():
     resp = send_from_directory(WIDGET_DIR, "widget.js",
                                mimetype="application/javascript")
-    resp.headers["Cache-Control"] = "public, max-age=3600"
+    resp.headers["Cache-Control"] = "public, max-age=300"
     return _cors(resp)
 
 
@@ -289,43 +289,86 @@ _SUPPORT_DEMO_HTML = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mahesh Kumar — Digital Services</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:linear-gradient(160deg,#fff3e4,#ffe3c2 55%,#ffd9ae);color:#3a2408;min-height:100vh}
-.hero{max-width:720px;margin:0 auto;padding:44px 20px 10px;text-align:center}
-.hero img{width:150px;height:150px;border-radius:50%;background:#fff;box-shadow:0 10px 30px rgba(194,84,10,.35);border:5px solid #fff}
-h1{font-size:34px;margin:18px 0 6px;color:#8a3c00}
-.sub{font-size:17px;color:#7a4a12;margin:0 0 8px}
-.badge{display:inline-block;background:#25d366;color:#fff;font-weight:700;font-size:13px;padding:5px 14px;border-radius:999px}
-.cards{max-width:720px;margin:26px auto;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-.card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 6px 20px rgba(194,84,10,.15);text-align:left}
-.card .ic{font-size:30px}.card b{display:block;font-size:16px;margin:8px 0 4px;color:#8a3c00}
-.card p{margin:0;font-size:14px;color:#6b4a1e;line-height:1.5}
-.try{max-width:720px;margin:6px auto 30px;padding:0 16px;text-align:center}
-.try p{font-size:16px;color:#7a4a12}
-.chip{display:inline-block;background:#fff;border:2px solid #ffb37a;color:#c2540a;font-weight:600;border-radius:999px;padding:9px 16px;margin:4px;font-size:14px}
-.foot{text-align:center;padding:0 16px 110px;color:#9a6a30;font-size:13px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#0b1026;color:#e8ecf8}
+.hero{max-width:760px;margin:0 auto;padding:46px 20px 8px;text-align:center}
+.hero img{width:140px;height:140px;border-radius:32px;box-shadow:0 14px 40px rgba(242,201,76,.35);border:3px solid #f2c94c}
+h1{font-size:38px;margin:18px 0 4px;color:#fff;letter-spacing:.5px}
+.gold{color:#f2c94c}
+.sub{font-size:17px;color:#b9c4e4;margin:6px 0 14px;line-height:1.55}
+.badge{display:inline-block;background:#25d366;color:#fff;font-weight:700;font-size:13px;padding:6px 16px;border-radius:999px}
+h2{max-width:760px;margin:36px auto 6px;padding:0 16px;font-size:24px;color:#fff}
+.h2sub{max-width:760px;margin:0 auto;padding:0 16px;color:#93a3cc;font-size:15px}
+.cards{max-width:760px;margin:18px auto;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px}
+.card{background:#141c3d;border:1px solid #26325e;border-radius:18px;overflow:hidden}
+.card img{width:100%;display:block;aspect-ratio:3/2;object-fit:cover}
+.card .bd{padding:16px}
+.card b{display:block;font-size:17px;color:#f2c94c;margin-bottom:5px}
+.card p{margin:0;font-size:14px;color:#c3cdea;line-height:1.55}
+.price{margin-top:10px;font-weight:800;color:#fff;font-size:15px}
+.list{max-width:760px;margin:18px auto;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}
+.item{background:#141c3d;border:1px solid #26325e;border-radius:14px;padding:15px 16px;font-size:15px;color:#dbe3fa}
+.item b{color:#f2c94c}
+.steps{max-width:760px;margin:18px auto;padding:0 16px}
+.step{display:flex;gap:14px;background:#141c3d;border:1px solid #26325e;border-radius:14px;padding:16px;margin-bottom:12px;align-items:flex-start}
+.num{flex:none;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#b8860b,#f2c94c);color:#0b1026;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:17px}
+.step p{margin:2px 0 0;color:#c3cdea;font-size:14.5px;line-height:1.55}
+.step b{color:#fff;font-size:16px}
+.try{max-width:760px;margin:10px auto 20px;padding:0 16px;text-align:center;color:#b9c4e4;font-size:16px}
+.chip{display:inline-block;background:#141c3d;border:2px solid #f2c94c;color:#f2c94c;font-weight:600;border-radius:999px;padding:9px 16px;margin:4px;font-size:14px}
+.foot{text-align:center;padding:6px 16px 120px;color:#7d8db8;font-size:13px}
 </style></head><body>
 <div class="hero">
 <img src="/widget-assets/avatar.png" alt="Mahesh Kumar">
-<h1>Mahesh Kumar</h1>
-<p class="sub">Namaste! Main aapki support dost hun — packs, free tools<br>ya website service, kuch bhi poochiye.</p>
-<span class="badge">🟢 Abhi online hun</span>
+<h1>Mahesh <span class="gold">Kumar</span></h1>
+<p class="sub">Website, Google profile, WhatsApp chatbot, video editing,<br>
+social media — aapke business ka saara online kaam, ek hi jagah.</p>
+<span class="badge">🟢 Support abhi online hai</span>
 </div>
+
+<h2>Hamari <span class="gold">Services</span></h2>
+<p class="h2sub">Jo kaam chahiye, neeche chat me bas likh dijiye — rate pehle bata diya jayega, koi chhupa charge nahi.</p>
 <div class="cards">
-<div class="card"><span class="ic">🎄</span><b>Christmas Activity Pack</b>
-<p>10 printable pages — coloring, tracing, counting, maze. Sirf ₹149.</p></div>
-<div class="card"><span class="ic">🧮</span><b>40+ Free Tools</b>
-<p>EMI, PPF, BMI calculator, Image Compressor — bilkul free, bina signup.</p></div>
-<div class="card"><span class="ic">🏪</span><b>Business Services</b>
-<p>Google profile ₹999 se, website combo ₹4,999 se — 4-5 din me taiyaar.</p></div>
+<div class="card"><img src="/widget-assets/service-website.jpg" alt="">
+<div class="bd"><b>Website + Google Profile</b>
+<p>Business, hotel, shop ki professional website. Google par dukaan dikhegi, customer seedha call/WhatsApp karega.</p>
+<div class="price">Website ₹4,999 se · Google Profile ₹999 se</div></div></div>
+<div class="card"><img src="/widget-assets/service-video.jpg" alt="">
+<div class="bd"><b>Video Editing + Thumbnail</b>
+<p>YouTube video editing, Shorts/Reels, aur click laane wale thumbnails — channel growth ke liye.</p>
+<div class="price">Rate kaam dekhkar, pehle bata diya jayega</div></div></div>
+<div class="card"><img src="/widget-assets/service-social.jpg" alt="">
+<div class="bd"><b>Social Media + Branding</b>
+<p>Facebook/Instagram management, logo aur branding design, posts aur reels ki poori zimmedari.</p>
+<div class="price">Logo/Branding · Monthly management uplabdh</div></div></div>
 </div>
+
+<div class="list">
+<div class="item">💬 <b>WhatsApp Setup + Chatbot</b> — ₹999 / ₹1,999 se</div>
+<div class="item">✍️ <b>Content Writing + SEO Article</b></div>
+<div class="item">🎨 <b>Custom Design</b> — poster, printable, worksheet</div>
+<div class="item">⌨️ <b>Data Entry</b> — online form/profile kaam</div>
+<div class="item">🇮🇳 <b>Online Hindi Class</b> — bachon aur students ke liye</div>
+<div class="item">🎄 <b>Kids Activity Packs</b> — ₹149 se, PDF turant</div>
+</div>
+
+<h2>Kaam kaise <span class="gold">hota hai?</span></h2>
+<div class="steps">
+<div class="step"><div class="num">1</div><div><b>Chat me batao</b>
+<p>Neeche right corner me logo dabakar apna kaam likho. Bot rate aur samay turant batayega.</p></div></div>
+<div class="step"><div class="num">2</div><div><b>50% advance, kaam shuru</b>
+<p>UPI QR chat me hi milega, professional invoice ke saath. Baaki paisa kaam hone par.</p></div></div>
+<div class="step"><div class="num">3</div><div><b>Delivery 4-5 din me</b>
+<p>Website/service taiyaar karke di jayegi. Pasand na aaye to sudhaar bhi hoga.</p></div></div>
+</div>
+
 <div class="try">
-<p>👇 Neeche right corner me meri photo dabao aur baat shuru karo.<br>Ye likhkar dekho:</p>
-<span class="chip">Christmas pack chahiye</span>
-<span class="chip">Order kaise karun?</span>
-<span class="chip">Website ka charge?</span>
+<p>👇 Chat kholo aur ye likhkar dekho:</p>
+<span class="chip">Website banwane ka charge?</span>
+<span class="chip">Video editing karwana hai</span>
+<span class="chip">Invoice chahiye</span>
 </div>
-<p class="foot">Mahesh Kumar Digital Services · WhatsApp +91 8543083014</p>
-<script src="/widget.js" defer></script>
+<p class="foot">Mahesh Kumar Digital Services · Robertsganj, Sonbhadra · WhatsApp +91 8543083014</p>
+<script src="/widget.js?v=3" defer></script>
 </body></html>"""
 
 

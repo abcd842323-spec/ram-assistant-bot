@@ -102,39 +102,39 @@
 
   var css = document.createElement("style");
   css.textContent =
-    "#gmk-btn{position:fixed;right:16px;bottom:16px;z-index:99999;width:60px;height:60px;border-radius:50%;border:3px solid #ff7a1a;background:#fff;padding:0;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3);overflow:hidden}" +
+    "#gmk-btn{position:fixed;right:16px;bottom:16px;z-index:99999;width:60px;height:60px;border-radius:50%;border:3px solid #f2c94c;background:#fff;padding:0;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3);overflow:hidden}" +
     "#gmk-btn img{width:100%;height:100%;object-fit:cover;display:block}" +
     "#gmk-head{display:flex;align-items:center;gap:10px}" +
     "#gmk-head img{width:42px;height:42px;border-radius:50%;background:#fff;object-fit:cover}" +
-    ".gmk-card{background:#fff;border:1px solid #ffe1cc;border-radius:14px;overflow:hidden;margin:6px 0;max-width:92%}" +
+    ".gmk-card{background:#fff;border:1px solid #d9e0f2;border-radius:14px;overflow:hidden;margin:6px 0;max-width:92%}" +
     ".gmk-card img.ph{width:100%;display:block}" +
     ".gmk-card .bd{padding:10px 12px}" +
     ".gmk-card b{font-size:15px;color:#222}" +
     ".gmk-card .ds{font-size:13px;color:#555;margin:3px 0}" +
-    ".gmk-card .pr{font-size:15px;font-weight:700;color:#c2540a}" +
-    ".gmk-pay{border-top:1px dashed #ffd9bd;margin-top:10px;padding-top:10px;text-align:center}" +
+    ".gmk-card .pr{font-size:15px;font-weight:700;color:#8a6408}" +
+    ".gmk-pay{border-top:1px dashed #d9e0f2;margin-top:10px;padding-top:10px;text-align:center}" +
     ".gmk-pay img.qr{width:180px;height:180px}" +
     ".gmk-pay .upi{font-size:13px;color:#333;margin:6px 0}" +
     ".gmk-done{display:block;width:100%;border:0;background:#25d366;color:#fff;border-radius:999px;padding:10px;font-size:14px;font-weight:600;cursor:pointer;margin-top:8px}" +
     ".gmk-alt{font-size:12.5px;color:#555;margin-top:8px}" +
-    "#gmk-btn:hover{background:#f06a0a}" +
+    "#gmk-btn:hover{background:#0b1026}" +
     "#gmk-box{position:fixed;right:16px;bottom:86px;z-index:99999;width:min(360px,calc(100vw - 24px));height:min(520px,calc(100vh - 110px));background:#fff;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.28);display:none;flex-direction:column;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}" +
-    "#gmk-head{background:#ff7a1a;color:#fff;padding:12px 16px}" +
+    "#gmk-head{background:#141c3d;color:#fff;padding:12px 16px}" +
     "#gmk-head b{font-size:16px;display:block}" +
     "#gmk-head small{opacity:.92;font-size:12px}" +
-    "#gmk-log{flex:1;overflow-y:auto;padding:12px;background:#fff7f0}" +
+    "#gmk-log{flex:1;overflow-y:auto;padding:12px;background:#f4f6fc}" +
     ".gmk-msg{max-width:85%;padding:9px 12px;border-radius:14px;margin:6px 0;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}" +
-    ".gmk-bot{background:#fff;border:1px solid #ffe1cc;border-bottom-left-radius:4px;color:#222}" +
-    ".gmk-me{background:#ff7a1a;color:#fff;margin-left:auto;border-bottom-right-radius:4px}" +
+    ".gmk-bot{background:#fff;border:1px solid #d9e0f2;border-bottom-left-radius:4px;color:#222}" +
+    ".gmk-me{background:#141c3d;color:#fff;margin-left:auto;border-bottom-right-radius:4px}" +
     ".gmk-msg a{color:#0b5fff}" +
     ".gmk-me a{color:#fff;text-decoration:underline}" +
-    "#gmk-quick{padding:6px 10px;display:flex;flex-wrap:wrap;gap:6px;background:#fff7f0}" +
-    ".gmk-chip{border:1px solid #ffb37a;background:#fff;color:#c2540a;border-radius:999px;padding:6px 11px;font-size:12.5px;cursor:pointer}" +
-    ".gmk-chip:hover{background:#ffe9d6}" +
+    "#gmk-quick{padding:6px 10px;display:flex;flex-wrap:wrap;gap:6px;background:#f4f6fc}" +
+    ".gmk-chip{border:1px solid #b8860b;background:#fff;color:#8a6408;border-radius:999px;padding:6px 11px;font-size:12.5px;cursor:pointer}" +
+    ".gmk-chip:hover{background:#fdf3d7}" +
     "#gmk-wa{display:block;text-align:center;background:#25d366;color:#fff;text-decoration:none;padding:10px;font-size:14px;font-weight:600}" +
     "#gmk-form{display:flex;gap:8px;padding:10px;border-top:1px solid #f0e2d6;background:#fff}" +
     "#gmk-input{flex:1;border:1px solid #ddd;border-radius:999px;padding:10px 14px;font-size:14px;outline:none}" +
-    "#gmk-send{border:0;background:#ff7a1a;color:#fff;border-radius:50%;width:42px;height:42px;font-size:17px;cursor:pointer;flex:none}" +
+    "#gmk-send{border:0;background:#141c3d;color:#fff;border-radius:50%;width:42px;height:42px;font-size:17px;cursor:pointer;flex:none}" +
     ".gmk-typing{color:#999;font-size:13px;padding:4px 2px}";
   document.head.appendChild(css);
 
