@@ -36,9 +36,10 @@ from collections import deque
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
-from flask import Flask, request, jsonify, send_from_directory
+from flask import Flask, request, jsonify, send_from_directory, Response
 
 import bot as ram_bot
+import support as support_mod
 
 app = Flask(__name__)
 
@@ -220,6 +221,89 @@ def chat_api():
             503,
         )
     return jsonify({"ok": True, "answer": answer})
+
+
+# --- Customer support bot (public widget, koi PIN nahi) ---
+# Rate limit alag bucket: 15/min per IP (customer chat ke liye kaafi).
+_SUPPORT_RATE = {}
+_SUPPORT_RATE_MAX = 15
+WIDGET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "support_widget")
+
+
+def _support_rate_limited(ip):
+    now = time.time()
+    hits = _SUPPORT_RATE.setdefault(ip, deque())
+    while hits and hits[0] <= now - _CHAT_RATE_WINDOW:
+        hits.popleft()
+    if len(hits) >= _SUPPORT_RATE_MAX:
+        return True
+    hits.append(now)
+    return False
+
+
+def _cors(resp):
+    resp.headers["Access-Control-Allow-Origin"] = "*"
+    resp.headers["Access-Control-Allow-Methods"] = "POST, GET, OPTIONS"
+    resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    return resp
+
+
+@app.route("/api/support", methods=["POST", "OPTIONS"])
+def support_api():
+    """Website widget ka jawab — FAQ fast-path, phir AI brain, lead
+    capture par Ram ko Telegram alert. Body: {message, history, page}"""
+    if request.method == "OPTIONS":
+        return _cors(Response("", status=204))
+    if _support_rate_limited(_client_ip()):
+        return _cors(jsonify({
+            "ok": False,
+            "reply": "Thoda ruk kar dobara bhejiye, ya WhatsApp "
+                     "+91 8543083014 par pooch lijiye. 🙏",
+        })), 429
+    data = request.get_json(silent=True) or {}
+    message = str(data.get("message", "")).strip()[:500]
+    history = data.get("history") or []
+    page = str(data.get("page", ""))[:200]
+    if not message:
+        return _cors(jsonify({"ok": False, "reply": "Message khali hai."})), 400
+    try:
+        result = support_mod.answer(message, history=history, page=page)
+    except Exception:
+        app.logger.exception("support failed")
+        result = {"reply": "Maaf kijiye, kuch dikkat ho gayi. WhatsApp "
+                           "+91 8543083014 par pooch lijiye. 🙏", "lead": False}
+    return _cors(jsonify({"ok": True, "reply": result["reply"]}))
+
+
+@app.route("/widget.js", methods=["GET"])
+def widget_js():
+    resp = send_from_directory(WIDGET_DIR, "widget.js",
+                               mimetype="application/javascript")
+    resp.headers["Cache-Control"] = "public, max-age=3600"
+    return _cors(resp)
+
+
+_SUPPORT_DEMO_HTML = """<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Good Morning Kids — Support Chat Demo</title>
+<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:24px;background:#fff7f0}
+h1{font-size:24px}code{background:#fff;border:1px solid #ffe1cc;padding:2px 6px;border-radius:6px}
+pre{background:#222;color:#eee;padding:14px;border-radius:10px;overflow-x:auto;font-size:13px}</style>
+</head><body>
+<h1>💬 Customer Support Bot — Demo</h1>
+<p>Neeche right corner me orange chat button hai — dabakar bot se baat karke dekho.
+Price, order, website service, free tools — kuch bhi poochho. Apna mobile number
+dogi/doge to Ram ko turant Telegram par lead mil jayegi.</p>
+<p>Apni kisi bhi website par lagane ke liye ye ek line <code>&lt;/body&gt;</code> se pehle daalo:</p>
+<pre>&lt;script src="https://ram-assistant-bot.onrender.com/widget.js" defer&gt;&lt;/script&gt;</pre>
+<script src="/widget.js" defer></script>
+</body></html>"""
+
+
+@app.route("/support", methods=["GET"])
+def support_demo():
+    return _SUPPORT_DEMO_HTML, 200
 
 
 @app.route("/webhook", methods=["POST"])
