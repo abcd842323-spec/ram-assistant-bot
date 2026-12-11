@@ -128,7 +128,15 @@ _FAQ = [
         "Payment ke baad PDF email/WhatsApp par bhej diya jata hai.",
     ),
     (
-        ("order kaise", "kaise order", "how to order", "buy kaise", "kharid"),
+        ("how to order", "how do i order", "how can i order"),
+        "Ordering is easy: for the Pet Christmas Tree Cape, use the "
+        "order form here: https://abcd842323-spec.github.io/pet-tree-cape/ "
+        "For kids printable packs, buy on Payhip: "
+        "https://payhip.com/GoodMorningKids — or message us on "
+        "WhatsApp +91 8543083014 and we will help you directly. ✅",
+    ),
+    (
+        ("order kaise", "kaise order", "buy kaise", "kharid"),
         "Order bahut asaan hai: yahin chat me apna naam aur mobile "
         "number de dijiye, hum khud contact karenge. Ya WhatsApp "
         "+91 8543083014 par product ka naam bhej dijiye. Payment UPI "
@@ -165,8 +173,9 @@ _FAQ = [
     ),
     (
         ("cape", "pet christmas", "dog cape", "cat cape"),
-        "Pet Christmas Tree Cape — Size M, $24.99, sirf US delivery "
-        "(7-15 din). Order page: "
+        "Pet Christmas Tree Cape — Size M, $24.99, US delivery only "
+        "(7-15 days). Please note: delivery before Christmas is not "
+        "promised. Order page: "
         "https://abcd842323-spec.github.io/pet-tree-cape/",
     ),
     (
@@ -251,6 +260,7 @@ def answer(message, history=None, page=""):
     lead = False
     if phone:
         lead = notify_ram_lead(phone, message, page)
+        notify_gmail_lead(phone, message, page)
         return {
             "reply": (
                 "Dhanyavaad! 🙏 Aapka number mil gaya hai — hum jald hi "
@@ -258,6 +268,34 @@ def answer(message, history=None, page=""):
                 "aur poochna ho to yahin pooch lijiye."
             ),
             "lead": lead,
+        }
+    low = message.lower()
+    if any(w in low for w in ("payment kar diya", "payment ho gaya",
+                              "pay kar diya", "paid")):
+        return {
+            "reply": (
+                "Bahut dhanyavaad! 🙏 PDF bhejne ke liye bas apna "
+                "naam aur mobile number (ya email) yahin likh "
+                "dijiye. Payment verify karke hum turant PDF "
+                "WhatsApp/email par bhej denge."
+            ),
+            "lead": False,
+        }
+    key = find_product(message)
+    if key:
+        p = PRODUCTS[key]
+        return {
+            "reply": (
+                f"{p['name']} — {p['desc']}. "
+                f"Price ₹{p['price_inr']} (India) / ${p['price_usd']} "
+                "(International). Neeche card me photo aur payment "
+                "QR diya hai — scan karke pay kar sakte hain, ya "
+                "apna naam aur number de dijiye, hum khud contact "
+                "karenge. Payment ke baad PDF email/WhatsApp par "
+                "mil jayega. 🎁"
+            ),
+            "lead": False,
+            "card": product_card(key),
         }
     faq = faq_answer(message)
     if faq:
@@ -278,3 +316,92 @@ def answer(message, history=None, page=""):
             "contact karenge."
         )
     return {"reply": text.strip(), "lead": False}
+
+
+# ------------------------------------------------------- product cards ---
+BASE_URL = "https://ram-assistant-bot.onrender.com"
+PAYPAL_EMAIL = "maheshkumar083014@gmail.com"
+
+PRODUCTS = {
+    "christmas": {
+        "name": "Christmas Activity Pack 2026",
+        "desc": "10 A4 printable pages — coloring, tracing, counting, maze",
+        "price_inr": 149,
+        "price_usd": 5,
+        "image": BASE_URL + "/widget-assets/christmas-pack.jpg",
+        "buy_link": "https://payhip.com/b/MGYKs",
+        "keywords": ("christmas pack", "christmas activity", "santa pack"),
+    },
+    "toddler": {
+        "name": "Hindi + English Toddler Printable Pack",
+        "desc": "20 pages — Hindi + English rhymes, tracing, coloring",
+        "price_inr": 149,
+        "price_usd": 5,
+        "image": BASE_URL + "/widget-assets/avatar.png",
+        "buy_link": "https://payhip.com/GoodMorningKids",
+        "keywords": ("printable pack", "toddler pack", "hindi pack", "worksheet"),
+    },
+}
+
+
+def upi_qr_url(amount, note):
+    """UPI payment QR (amount ke saath) — customer scan karke pay kare."""
+    import urllib.parse
+
+    upi = (
+        f"upi://pay?pa={UPI_ID}&pn=Mahesh%20Kumar"
+        f"&am={amount}&cu=INR&tn={urllib.parse.quote(note)}"
+    )
+    return (
+        "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data="
+        + urllib.parse.quote(upi)
+    )
+
+
+def product_card(key):
+    p = PRODUCTS[key]
+    return {
+        "name": p["name"],
+        "desc": p["desc"],
+        "price_label": f"₹{p['price_inr']} (India) · ${p['price_usd']} (International)",
+        "image": p["image"],
+        "buy_link": p["buy_link"],
+        "payment": {
+            "upi_id": UPI_ID,
+            "amount_inr": p["price_inr"],
+            "qr_url": upi_qr_url(p["price_inr"], p["name"]),
+            "paypal_email": PAYPAL_EMAIL,
+            "payhip_link": p["buy_link"],
+        },
+    }
+
+
+def find_product(message):
+    text = (message or "").lower()
+    for key, p in PRODUCTS.items():
+        if any(k in text for k in p["keywords"]):
+            return key
+    return None
+
+
+def notify_gmail_lead(phone, message, page=""):
+    """Lead ki copy Gmail par bhi (FormSubmit — pehle se activated hai).
+    Fail ho to chup raho, Telegram alert main hai."""
+    try:
+        data = json.dumps({
+            "name": "Website Chat Lead",
+            "phone": "+91 " + phone,
+            "message": message[:300],
+            "page": page or "-",
+            "_subject": "Naya customer lead — website chat",
+        }).encode()
+        req = urllib.request.Request(
+            "https://formsubmit.co/ajax/abcd842323@gmail.com",
+            data=data,
+            headers={"Content-Type": "application/json",
+                     "Accept": "application/json"},
+        )
+        urllib.request.urlopen(req, timeout=10)
+        return True
+    except Exception:
+        return False

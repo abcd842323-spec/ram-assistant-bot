@@ -272,7 +272,8 @@ def support_api():
         app.logger.exception("support failed")
         result = {"reply": "Maaf kijiye, kuch dikkat ho gayi. WhatsApp "
                            "+91 8543083014 par pooch lijiye. 🙏", "lead": False}
-    return _cors(jsonify({"ok": True, "reply": result["reply"]}))
+    return _cors(jsonify({"ok": True, "reply": result["reply"],
+                          "card": result.get("card")}))
 
 
 @app.route("/widget.js", methods=["GET"])
@@ -299,6 +300,15 @@ dogi/doge to Ram ko turant Telegram par lead mil jayegi.</p>
 <pre>&lt;script src="https://ram-assistant-bot.onrender.com/widget.js" defer&gt;&lt;/script&gt;</pre>
 <script src="/widget.js" defer></script>
 </body></html>"""
+
+
+@app.route("/widget-assets/<path:filename>", methods=["GET"])
+def widget_assets(filename):
+    if not filename.endswith((".png", ".jpg", ".jpeg", ".webp")):
+        return "Not found", 404
+    resp = send_from_directory(WIDGET_DIR, filename)
+    resp.headers["Cache-Control"] = "public, max-age=86400"
+    return _cors(resp)
 
 
 @app.route("/support", methods=["GET"])

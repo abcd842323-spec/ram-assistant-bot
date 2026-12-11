@@ -10,9 +10,69 @@
   var WA = "918543083014";
   var history = [];
 
+  /* Page ke hisab se greeting + quick replies:
+     cape page = US customers, English; agency page = creators;
+     baaki sab = default Hinglish. */
+  var PAGE = location.href.toLowerCase();
+  var PROFILE = {
+    greeting:
+      "Namaste! 🙏 Main Good Morning Kids ki support team se hun. " +
+      "Kids printable packs, free tools, ya website/Google profile " +
+      "service — kuch bhi poochiye. Order karna ho to bas bata dijiye!",
+    quick: [
+      "Christmas Pack ka price?",
+      "Order kaise karun?",
+      "Website banwane ka charge?",
+      "Free tools kahan hain?"
+    ],
+    waDefault: "Namaste! Mujhe kuch poochna hai.",
+    waPrefix: "Namaste! Website chat se aa raha hun. Mera sawal: "
+  };
+  if (PAGE.indexOf("pet-tree-cape") !== -1) {
+    PROFILE = {
+      greeting:
+        "Hi! 👋 Questions about the Pet Christmas Tree Cape — " +
+        "price, size or delivery? Ask me here, or tap WhatsApp below.",
+      quick: [
+        "Pet cape price?",
+        "Pet cape size and delivery?",
+        "How to order?"
+      ],
+      waDefault: "Hi! I have a question about the Pet Christmas Tree Cape.",
+      waPrefix: "Hi! Coming from the website chat. My question: "
+    };
+  } else if (PAGE.indexOf("agency") !== -1) {
+    PROFILE = {
+      greeting:
+        "Namaste! 🙏 Creator Agency ke baare me kuch poochna hai — " +
+        "joining, brand deals, sab bata dunga. Bas likh dijiye!",
+      quick: [
+        "Agency joining fee?",
+        "Agency join kaise karun?",
+        "Brand deal kaise milega?"
+      ],
+      waDefault: "Namaste! Mujhe Creator Agency ke baare me poochna hai.",
+      waPrefix: "Namaste! Website chat se aa raha hun. Mera sawal: "
+    };
+  }
+
   var css = document.createElement("style");
   css.textContent =
-    "#gmk-btn{position:fixed;right:16px;bottom:16px;z-index:99999;width:58px;height:58px;border-radius:50%;border:0;background:#ff7a1a;color:#fff;font-size:26px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3)}" +
+    "#gmk-btn{position:fixed;right:16px;bottom:16px;z-index:99999;width:60px;height:60px;border-radius:50%;border:3px solid #ff7a1a;background:#fff;padding:0;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3);overflow:hidden}" +
+    "#gmk-btn img{width:100%;height:100%;object-fit:cover;display:block}" +
+    "#gmk-head{display:flex;align-items:center;gap:10px}" +
+    "#gmk-head img{width:42px;height:42px;border-radius:50%;background:#fff;object-fit:cover}" +
+    ".gmk-card{background:#fff;border:1px solid #ffe1cc;border-radius:14px;overflow:hidden;margin:6px 0;max-width:92%}" +
+    ".gmk-card img.ph{width:100%;display:block}" +
+    ".gmk-card .bd{padding:10px 12px}" +
+    ".gmk-card b{font-size:15px;color:#222}" +
+    ".gmk-card .ds{font-size:13px;color:#555;margin:3px 0}" +
+    ".gmk-card .pr{font-size:15px;font-weight:700;color:#c2540a}" +
+    ".gmk-pay{border-top:1px dashed #ffd9bd;margin-top:10px;padding-top:10px;text-align:center}" +
+    ".gmk-pay img.qr{width:180px;height:180px}" +
+    ".gmk-pay .upi{font-size:13px;color:#333;margin:6px 0}" +
+    ".gmk-done{display:block;width:100%;border:0;background:#25d366;color:#fff;border-radius:999px;padding:10px;font-size:14px;font-weight:600;cursor:pointer;margin-top:8px}" +
+    ".gmk-alt{font-size:12.5px;color:#555;margin-top:8px}" +
     "#gmk-btn:hover{background:#f06a0a}" +
     "#gmk-box{position:fixed;right:16px;bottom:86px;z-index:99999;width:min(360px,calc(100vw - 24px));height:min(520px,calc(100vh - 110px));background:#fff;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.28);display:none;flex-direction:column;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}" +
     "#gmk-head{background:#ff7a1a;color:#fff;padding:12px 16px}" +
@@ -36,15 +96,16 @@
 
   var btn = document.createElement("button");
   btn.id = "gmk-btn";
-  btn.innerHTML = "💬";
+  btn.innerHTML = '<img src="https://ram-assistant-bot.onrender.com/widget-assets/avatar.png" alt="Support">';
   btn.setAttribute("aria-label", "Chat karein");
   document.body.appendChild(btn);
 
   var box = document.createElement("div");
   box.id = "gmk-box";
   box.innerHTML =
-    '<div id="gmk-head"><b>Good Morning Kids</b>' +
-    "<small>🟢 Support online hai — kuch bhi poochiye</small></div>" +
+    '<div id="gmk-head"><img src="https://ram-assistant-bot.onrender.com/widget-assets/avatar.png" alt="">' +
+    '<div><b>Good Morning Kids</b>' +
+    '<small>🟢 Support online hai — kuch bhi poochiye</small></div></div>' +
     '<div id="gmk-log"></div>' +
     '<div id="gmk-quick"></div>' +
     '<a id="gmk-wa" target="_blank" rel="noopener">WhatsApp par baat karein</a>' +
@@ -75,25 +136,45 @@
   function updateWa() {
     var last = history.filter(function (h) { return h.role === "user"; }).slice(-1)[0];
     var text = last
-      ? "Namaste! Website chat se aa raha hun. Mera sawal: " + last.text
-      : "Namaste! Mujhe kuch poochna hai.";
+      ? PROFILE.waPrefix + last.text
+      : PROFILE.waDefault;
     waLink.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(text);
   }
   updateWa();
 
-  var QUICK = [
-    "Christmas Pack ka price?",
-    "Order kaise karun?",
-    "Website banwane ka charge?",
-    "Free tools kahan hain?"
-  ];
-  QUICK.forEach(function (q) {
+  PROFILE.quick.forEach(function (q) {
     var c = document.createElement("button");
     c.className = "gmk-chip";
     c.textContent = q;
     c.onclick = function () { send(q); };
     quick.appendChild(c);
   });
+
+  function addCard(card) {
+    if (!card) return;
+    var d = document.createElement('div');
+    d.className = 'gmk-card';
+    var pay = card.payment || {};
+    d.innerHTML =
+      '<img class="ph" src="' + card.image + '" alt="">' +
+      '<div class="bd"><b>' + esc(card.name) + '</b>' +
+      '<div class="ds">' + esc(card.desc) + '</div>' +
+      '<div class="pr">' + esc(card.price_label) + '</div>' +
+      '<div class="gmk-pay">' +
+      '<img class="qr" src="' + pay.qr_url + '" alt="UPI QR">' +
+      '<div class="upi">UPI QR scan karke ₹' + pay.amount_inr +
+      ' pay karein<br>UPI ID: <b>' + esc(pay.upi_id) + '</b></div>' +
+      '<button class="gmk-done">Payment kar diya ✅</button>' +
+      '<div class="gmk-alt">International: <a href="' + pay.payhip_link +
+      '" target="_blank" rel="noopener">Payhip se buy karein</a>' +
+      ' · PayPal: ' + esc(pay.paypal_email) + '</div>' +
+      '</div></div>';
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+    d.querySelector('.gmk-done').onclick = function () {
+      send('Maine ' + card.name + ' ke liye payment kar diya hai');
+    };
+  }
 
   function send(text) {
     text = (text || "").trim();
@@ -122,6 +203,7 @@
           "Maaf kijiye, kuch dikkat ho gayi. WhatsApp +91 8543083014 par pooch lijiye. 🙏";
         add("bot", reply);
         history.push({ role: "bot", text: reply });
+        if (d && d.card) addCard(d.card);
       })
       .catch(function () {
         typing.remove();
@@ -137,13 +219,12 @@
   btn.onclick = function () {
     var open = box.style.display === "flex";
     box.style.display = open ? "none" : "flex";
-    btn.innerHTML = open ? "💬" : "✕";
+    btn.innerHTML = open ? '<img src="https://ram-assistant-bot.onrender.com/widget-assets/avatar.png" alt="Support">' : "✕";
+    btn.style.fontSize = open ? "" : "22px";
+    btn.style.color = "#c2540a";
     if (!open && !greeted) {
       greeted = true;
-      add("bot",
-        "Namaste! 🙏 Main Good Morning Kids ki support team se hun. " +
-        "Kids printable packs, free tools, ya website/Google profile " +
-        "service — kuch bhi poochiye. Order karna ho to bas bata dijiye!");
+      add("bot", PROFILE.greeting);
     }
     if (!open) input.focus();
   };
