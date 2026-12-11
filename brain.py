@@ -65,6 +65,16 @@ _API_URL = (
     "https://generativelanguage.googleapis.com/v1beta/models/"
     f"{MODEL}:generateContent"
 )
+# Primary model busy (503 high demand) ho to lite models try karo —
+# free tier par lite models ka quota zyada aur bheed kam hoti hai.
+GEMINI_FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+
+
+def _gemini_url(model):
+    return (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{model}:generateContent"
+    )
 
 # --- Optional brains (paid, sirf key set ho to) ---
 DEEPSEEK_API_URL = "https://api.deepseek.com/v1/chat/completions"
@@ -303,17 +313,22 @@ def _call_gemini_raw(prompt, timeout=25):
     if not has_key():
         return None
     key = os.environ.get("GEMINI_API_KEY", "").strip()
-    try:
-        data = _post_json(
-            _API_URL + "?key=" + key,
-            {"contents": [{"parts": [{"text": prompt}]}]},
-            {"Content-Type": "application/json"},
-            timeout,
-        )
-        return _extract_gemini_text(data)
-    except Exception as exc:
-        _log_brain_error("Gemini", exc)
-        return None
+    models = [MODEL] + [m for m in GEMINI_FALLBACK_MODELS if m != MODEL]
+    for model in models:
+        try:
+            data = _post_json(
+                _gemini_url(model) + "?key=" + key,
+                {"contents": [{"parts": [{"text": prompt}]}]},
+                {"Content-Type": "application/json"},
+                timeout,
+            )
+            text = _extract_gemini_text(data)
+            if text:
+                return text
+            print(f"[brain] Gemini {model}: khaali jawab", flush=True)
+        except Exception as exc:
+            _log_brain_error(f"Gemini {model}", exc)
+    return None
 
 
 def _call_chat_api(url, key, model, system, user, timeout=25, extra_headers=None):
