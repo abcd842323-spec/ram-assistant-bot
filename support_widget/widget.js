@@ -1,4 +1,4 @@
-/* Good Morning Kids — Customer Support Chat Widget
+/* Mahesh Kumar — Customer Support Chat Widget
    Embed: <script src="https://ram-assistant-bot.onrender.com/widget.js" defer></script>
    Features: AI jawab, quick replies, typing indicator, WhatsApp handoff
    (chat summary ke saath), mobile responsive, koi dependency nahi. */
@@ -16,7 +16,7 @@
   var PAGE = location.href.toLowerCase();
   var PROFILE = {
     greeting:
-      "Namaste! 🙏 Main Good Morning Kids ki support team se hun. " +
+      "Namaste! 🙏 Main Mahesh Kumar ki support team se hun. " +
       "Kids printable packs, free tools, ya website/Google profile " +
       "service — kuch bhi poochiye. Order karna ho to bas bata dijiye!",
     quick: [
@@ -40,6 +40,50 @@
       ],
       waDefault: "Hi! I have a question about the Pet Christmas Tree Cape.",
       waPrefix: "Hi! Coming from the website chat. My question: "
+    };
+  } else if (PAGE.indexOf("hindi-seekho") !== -1) {
+    PROFILE = {
+      greeting:
+        "Namaste! 🙏 Hindi Seekho ke baare me kuch poochna hai — free " +
+        "lessons, plan price ya payment? Bas likh dijiye!",
+      quick: [
+        "Hindi Seekho plan price?",
+        "Free lessons kaun se hain?",
+        "Payment kaise karun?"
+      ],
+      waDefault: "Namaste! Mujhe Hindi Seekho App ke baare me poochna hai.",
+      waPrefix: "Namaste! Website chat se aa raha hun. Mera sawal: "
+    };
+  } else if (
+    PAGE.indexOf("free-online-tools") !== -1 ||
+    PAGE.indexOf("converter") !== -1 ||
+    PAGE.indexOf("compressor") !== -1 ||
+    PAGE.indexOf("calculator") !== -1
+  ) {
+    PROFILE = {
+      greeting:
+        "Hi! 👋 Need help with this free tool, or looking for another " +
+        "calculator or converter? Ask me here.",
+      quick: [
+        "Is this tool free?",
+        "More free tools?",
+        "How do I use this tool?"
+      ],
+      waDefault: "Hi! I have a question about your free tools.",
+      waPrefix: "Hi! Coming from the website chat. My question: "
+    };
+  } else if (PAGE.indexOf("goodmorningkidsrhymes") !== -1) {
+    PROFILE = {
+      greeting:
+        "Namaste! 🙏 Kids printable packs ke baare me kuch poochna " +
+        "hai — price, order ya delivery? Bas likh dijiye!",
+      quick: [
+        "Christmas Pack ka price?",
+        "Order kaise karun?",
+        "Free tools kahan hain?"
+      ],
+      waDefault: "Namaste! Mujhe kids printable pack ke baare me poochna hai.",
+      waPrefix: "Namaste! Website chat se aa raha hun. Mera sawal: "
     };
   } else if (PAGE.indexOf("agency") !== -1) {
     PROFILE = {
@@ -104,7 +148,7 @@
   box.id = "gmk-box";
   box.innerHTML =
     '<div id="gmk-head"><img src="https://ram-assistant-bot.onrender.com/widget-assets/avatar.png" alt="">' +
-    '<div><b>Good Morning Kids</b>' +
+    '<div><b>Mahesh Kumar</b>' +
     '<small>🟢 Support online hai — kuch bhi poochiye</small></div></div>' +
     '<div id="gmk-log"></div>' +
     '<div id="gmk-quick"></div>' +

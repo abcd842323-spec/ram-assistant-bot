@@ -287,7 +287,7 @@ def widget_js():
 _SUPPORT_DEMO_HTML = """<!DOCTYPE html>
 <html lang="hi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Good Morning Kids — Support Chat</title>
+<title>Mahesh Kumar — Digital Services</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:linear-gradient(160deg,#fff3e4,#ffe3c2 55%,#ffd9ae);color:#3a2408;min-height:100vh}
 .hero{max-width:720px;margin:0 auto;padding:44px 20px 10px;text-align:center}
@@ -305,8 +305,8 @@ h1{font-size:34px;margin:18px 0 6px;color:#8a3c00}
 .foot{text-align:center;padding:0 16px 110px;color:#9a6a30;font-size:13px}
 </style></head><body>
 <div class="hero">
-<img src="/widget-assets/avatar.png" alt="Good Morning Kids Support">
-<h1>Good Morning Kids</h1>
+<img src="/widget-assets/avatar.png" alt="Mahesh Kumar">
+<h1>Mahesh Kumar</h1>
 <p class="sub">Namaste! Main aapki support dost hun — packs, free tools<br>ya website service, kuch bhi poochiye.</p>
 <span class="badge">🟢 Abhi online hun</span>
 </div>
@@ -324,7 +324,7 @@ h1{font-size:34px;margin:18px 0 6px;color:#8a3c00}
 <span class="chip">Order kaise karun?</span>
 <span class="chip">Website ka charge?</span>
 </div>
-<p class="foot">Good Morning Kids · Mahesh Kumar · WhatsApp +91 8543083014</p>
+<p class="foot">Mahesh Kumar Digital Services · WhatsApp +91 8543083014</p>
 <script src="/widget.js" defer></script>
 </body></html>"""
 
@@ -336,6 +336,15 @@ def widget_assets(filename):
     resp = send_from_directory(WIDGET_DIR, filename)
     resp.headers["Cache-Control"] = "public, max-age=86400"
     return _cors(resp)
+
+
+@app.route("/invoice/<inv_id>", methods=["GET"])
+def invoice_page(inv_id):
+    inv = support_mod.get_invoice(inv_id)
+    if not inv:
+        return ("Invoice nahi mila — link purana ho sakta hai. "
+                "WhatsApp +91 8543083014 par pooch lijiye.", 404)
+    return support_mod.invoice_html(inv), 200
 
 
 @app.route("/support", methods=["GET"])

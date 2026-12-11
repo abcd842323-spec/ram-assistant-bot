@@ -35,7 +35,7 @@ UPI_ID = "8543083014@mbk"
 # ---------------------------------------------------------------- KB ---
 # Sirf sach facts. Price badle to yahin badlo — bot yahi bolega.
 KNOWLEDGE = """
-BUSINESS: Good Morning Kids by Mahesh Kumar. Kids learning products,
+BUSINESS: Mahesh Kumar — Digital Services. Kids learning products,
 free online tools, aur local digital services. Contact WhatsApp:
 +91 8543083014. Payment UPI: 8543083014@mbk.
 
@@ -59,18 +59,30 @@ FREE TOOLS (bilkul free, bina signup):
   https://abcd842323-spec.github.io/ aur
   https://free-online-tools-daily.blogspot.com/
 
-SERVICES (local business ke liye):
-- Google Business Profile setup: ₹999 se shuru
-- WhatsApp Business setup: ₹999
-- WhatsApp chatbot: ₹1,999
+SERVICES (sab online kaam — poora India + bahar ke clients):
+- Website banana (business/hotel/shop): ₹4,999 se shuru; hotel website ₹7,999
+- Google Business Profile setup: ₹999 se; monthly management ₹1,499/month
+- WhatsApp Business setup: ₹999; WhatsApp/website chatbot: ₹1,999 se
 - Combo (Google profile + WhatsApp + one-page website): ₹4,999 se shuru
-- Monthly Google profile management: ₹1,499/month
-- Hotel/guest house website: ₹7,999 one-time
-- Terms: 50% advance, baaki kaam hone par. Delivery 4-5 din.
+- Social media management (Facebook/Instagram/YouTube posts, reels)
+- Video editing aur YouTube thumbnail design
+- Logo aur branding design (shop/hospital/business ke liye)
+- Content writing (blog, product description, SEO articles)
+- Kids printable/worksheet design (custom order par)
+- Online Hindi classes (bachon aur bahar ke students ke liye)
+- Data entry aur online form/profile setup ka kaam
+- Jinke rate upar nahi diye, unka rate kaam dekhkar pehle bata diya
+  jata hai — bina bataye koi charge nahi.
+- Terms: 50% advance, baaki kaam hone par. Website delivery 4-5 din.
 - Sample website: https://abcd842323-spec.github.io/ganga-view-guest-house/
 
+HINDI SEEKHO APP (Hindi seekhne ke liye):
+- Lessons 1-2 bilkul free hain. Paid plans ₹500 se shuru hote hain.
+- Payment UPI se hota hai, payment ke baad lessons unlock ho jate hain.
+- App: https://abcd842323-spec.github.io/hindi-seekho-app/
+
 CREATOR AGENCY:
-- Good Morning Kids Creator Agency — creators ke liye brand deals.
+- Mahesh Kumar Creator Agency — creators ke liye brand deals.
   Joining fee ₹11. Join: https://abcd842323-spec.github.io/good-morning-kids-agency-join/
 
 ORDER KAISE KAREIN:
@@ -82,7 +94,7 @@ ORDER KAISE KAREIN:
 """
 
 SYSTEM_PROMPT = (
-    "Tum Good Morning Kids (Mahesh Kumar) ke customer support assistant ho. "
+    "Tum Mahesh Kumar ke customer support assistant ho. "
     "Customer se polite aur dostana andaz me baat karo. "
     "Customer jis bhasha me likhe, usi me jawab do — Hindi (Devanagari), "
     "Hinglish (Roman Hindi) ya English. Jawab chhota rakho: 2-4 lines, "
@@ -97,7 +109,7 @@ SYSTEM_PROMPT = (
 )
 
 GREETING = (
-    "Namaste! 🙏 Main Good Morning Kids ki support team se hun. "
+    "Namaste! 🙏 Main Mahesh Kumar ki support team se hun. "
     "Kids printable packs, free tools, ya website/Google profile service — "
     "kuch bhi poochiye. Order karna ho to bas bata dijiye!"
 )
@@ -112,6 +124,13 @@ QUICK_REPLIES = [
 # ------------------------------------------------------------ FAQ fast ---
 # Common sawal — bina AI call ke turant jawab (quota + time dono bachta hai)
 _FAQ = [
+    (
+        ("hindi seekho", "hindi lesson", "learn hindi", "hindi sikh"),
+        "Hindi Seekho App me Lessons 1-2 bilkul free hain, paid plans "
+        "₹500 se shuru hote hain. Payment UPI se hota hai aur payment "
+        "ke baad lessons unlock ho jate hain. Yahan try karein: "
+        "https://abcd842323-spec.github.io/hindi-seekho-app/ 🙏",
+    ),
     (
         ("christmas pack", "christmas activity"),
         "Christmas Activity Pack 2026 — 10 A4 printable pages (coloring, "
@@ -167,7 +186,7 @@ _FAQ = [
     ),
     (
         ("agency", "brand deal", "creator join"),
-        "Good Morning Kids Creator Agency creators ko brand deals "
+        "Mahesh Kumar Creator Agency creators ko brand deals "
         "dilati hai. Joining fee sirf ₹11 hai. Yahan join karein: "
         "https://abcd842323-spec.github.io/good-morning-kids-agency-join/",
     ),
@@ -278,6 +297,20 @@ def answer(message, history=None, page=""):
                 "naam aur mobile number (ya email) yahin likh "
                 "dijiye. Payment verify karke hum turant PDF "
                 "WhatsApp/email par bhej denge."
+            ),
+            "lead": False,
+        }
+    if "invoice" in low or "bill" in low:
+        key2 = find_product(message) or "christmas"
+        p2 = PRODUCTS[key2]
+        inv = create_invoice(p2["name"], p2["price_inr"])
+        return {
+            "reply": (
+                f"Aapka invoice taiyaar hai 🧾 Invoice No. {inv['id']} — "
+                f"{BASE_URL}/invoice/{inv['id']} "
+                "Is link par invoice khulega, print/download bhi ho "
+                "jayega. Naam ke saath invoice chahiye to apna naam "
+                "aur number de dijiye."
             ),
             "lead": False,
         }
@@ -405,3 +438,79 @@ def notify_gmail_lead(phone, message, page=""):
         return True
     except Exception:
         return False
+
+
+# ---------------------------------------------------------------- invoice ---
+import datetime
+import secrets
+
+_INVOICES = {}
+
+
+def create_invoice(item_name, amount_inr, customer_name="", customer_phone=""):
+    """Professional invoice banao — link customer ko chat me milta hai,
+    print/download ho sakta hai. Ram ko lead alert alag se jata hai."""
+    inv_id = "MK-" + datetime.date.today().strftime("%Y%m%d") + "-" + secrets.token_hex(3).upper()
+    _INVOICES[inv_id] = {
+        "id": inv_id,
+        "date": datetime.date.today().strftime("%d %B %Y"),
+        "item": item_name,
+        "amount": amount_inr,
+        "customer_name": customer_name or "Customer",
+        "customer_phone": customer_phone,
+    }
+    return _INVOICES[inv_id]
+
+
+def get_invoice(inv_id):
+    return _INVOICES.get(inv_id)
+
+
+def invoice_html(inv):
+    qr = upi_qr_url(inv["amount"], "Invoice " + inv["id"])
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice {inv['id']} — Mahesh Kumar</title>
+<style>
+*{{box-sizing:border-box}}body{{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#eef1f6;color:#16213a}}
+.sheet{{max-width:720px;margin:28px auto;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 12px 40px rgba(10,20,50,.16)}}
+.head{{background:linear-gradient(120deg,#0b1026,#1b2a52);color:#fff;padding:26px 30px;display:flex;align-items:center;gap:16px}}
+.head img{{width:64px;height:64px;border-radius:14px}}
+.head h1{{margin:0;font-size:26px;letter-spacing:.4px}}
+.head p{{margin:3px 0 0;color:#c9d4f2;font-size:14px}}
+.gold{{height:5px;background:linear-gradient(90deg,#b8860b,#f2c94c,#b8860b)}}
+.body{{padding:26px 30px}}
+.meta{{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:14px;color:#445}}
+.meta b{{color:#16213a}}
+table{{width:100%;border-collapse:collapse;margin:22px 0}}
+th{{text-align:left;background:#f2f5fb;padding:12px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:#5a6a8a}}
+td{{padding:14px 12px;border-bottom:1px solid #e6ebf5;font-size:15px}}
+.total{{text-align:right;font-size:20px;font-weight:800;color:#0b1026}}
+.pay{{display:flex;gap:22px;align-items:center;flex-wrap:wrap;background:#f8fafd;border:1px solid #e6ebf5;border-radius:14px;padding:18px}}
+.pay img{{width:150px;height:150px}}
+.pay p{{margin:4px 0;font-size:14px;color:#334}}
+.foot{{padding:18px 30px 26px;font-size:13px;color:#778;text-align:center}}
+.btn{{display:block;margin:0 auto 26px;background:#0b1026;color:#f2c94c;border:0;border-radius:999px;padding:13px 30px;font-size:15px;font-weight:700;cursor:pointer}}
+@media print{{.btn{{display:none}}body{{background:#fff}}.sheet{{box-shadow:none;margin:0}}}}
+</style></head><body>
+<div class="sheet">
+<div class="head"><img src="/widget-assets/avatar.png" alt="">
+<div><h1>Mahesh Kumar</h1><p>Digital Services · Robertsganj, Sonbhadra, UP 231216<br>WhatsApp +91 8543083014</p></div></div>
+<div class="gold"></div>
+<div class="body">
+<div class="meta"><div>Invoice No.<br><b>{inv['id']}</b></div>
+<div>Date<br><b>{inv['date']}</b></div>
+<div>Billed To<br><b>{inv['customer_name']}</b>{('<br>+91 ' + inv['customer_phone']) if inv['customer_phone'] else ''}</div></div>
+<table><tr><th>Description</th><th style="text-align:right">Amount</th></tr>
+<tr><td>{inv['item']}</td><td style="text-align:right">₹{inv['amount']:,}</td></tr>
+<tr><td class="total">Total</td><td class="total">₹{inv['amount']:,}</td></tr></table>
+<div class="pay"><img src="{qr}" alt="UPI QR">
+<div><p><b>Pay by UPI</b> — QR scan karein</p>
+<p>UPI ID: <b>{UPI_ID}</b></p>
+<p>PayPal (International): {PAYPAL_EMAIL}</p>
+<p>Payment ke baad screenshot WhatsApp +91 8543083014 par bhej dein.</p></div></div>
+</div>
+<p class="foot">Thank you for your business! · Mahesh Kumar Digital Services</p>
+<button class="btn" onclick="window.print()">🖨️ Print / Download Invoice</button>
+</div></body></html>"""
